@@ -7,7 +7,6 @@ const supabaseClient = supabase.createClient(
 );
 
 let currentUser = null;
-
 let sets = [];
 
 let selectedWorkoutType = "";
@@ -20,12 +19,12 @@ let isPasswordRecovery = false;
 let exerciseLists = {
     Upper: [],
     Lower: [],
+    Arms: [],
     Core: []
 };
 
-/* =========================
-   AUTH
-========================= */
+
+/* AUTH */
 
 async function signUp() {
     const email = document.getElementById("email").value;
@@ -48,6 +47,7 @@ async function signUp() {
 
     alert("Account created. Check your email if confirmation is required.");
 }
+
 
 async function signIn() {
     const email = document.getElementById("email").value;
@@ -85,6 +85,7 @@ async function signIn() {
     showLoggerPage();
 }
 
+
 async function signOut() {
     const { error } = await supabaseClient.auth.signOut();
 
@@ -94,10 +95,16 @@ async function signOut() {
     }
 
     currentUser = null;
+    editingSetId = null;
+
+    document.getElementById("setButton").textContent = "Add Set";
+
     sets = [];
+
     exerciseLists = {
         Upper: [],
         Lower: [],
+        Arms: [],
         Core: []
     };
 
@@ -109,6 +116,7 @@ async function signOut() {
     document.getElementById("appPage").style.display = "none";
 }
 
+
 async function checkSession() {
     const urlParams = new URLSearchParams(window.location.search);
     const isResetLink = urlParams.get("reset") === "true";
@@ -119,6 +127,7 @@ async function checkSession() {
         document.getElementById("authPage").style.display = "none";
         document.getElementById("appPage").style.display = "none";
         document.getElementById("resetPasswordPage").style.display = "block";
+
         return;
     }
 
@@ -133,6 +142,7 @@ async function checkSession() {
         document.getElementById("authPage").style.display = "block";
         document.getElementById("resetPasswordPage").style.display = "none";
         document.getElementById("appPage").style.display = "none";
+
         return;
     }
 
@@ -140,6 +150,7 @@ async function checkSession() {
         document.getElementById("authPage").style.display = "none";
         document.getElementById("appPage").style.display = "none";
         document.getElementById("resetPasswordPage").style.display = "block";
+
         return;
     }
 
@@ -158,6 +169,7 @@ async function checkSession() {
 
     showLoggerPage();
 }
+
 
 async function sendPasswordReset() {
     const email = document.getElementById("email").value;
@@ -178,6 +190,7 @@ async function sendPasswordReset() {
 
     alert("Password reset email sent. Check your inbox.");
 }
+
 
 async function updatePassword() {
     const newPassword = document.getElementById("newPassword").value;
@@ -205,9 +218,17 @@ async function updatePassword() {
 
     await supabaseClient.auth.signOut();
 
-    window.history.replaceState({}, document.title, window.location.origin);
+    window.history.replaceState(
+        {},
+        document.title,
+        window.location.origin
+    );
 
     currentUser = null;
+    editingSetId = null;
+
+    document.getElementById("setButton").textContent = "Add Set";
+
     sets = [];
     isPasswordRecovery = false;
 
@@ -217,9 +238,8 @@ async function updatePassword() {
     document.getElementById("appPage").style.display = "none";
 }
 
-/* =========================
-   PAGE NAVIGATION
-========================= */
+
+/* PAGE NAVIGATION */
 
 function showLoggerPage() {
     document.getElementById("loggerPage").style.display = "block";
@@ -230,6 +250,7 @@ function showLoggerPage() {
     renderSets();
 }
 
+
 function showManageExercisesPage() {
     document.getElementById("loggerPage").style.display = "none";
     document.getElementById("manageExercisesPage").style.display = "block";
@@ -237,9 +258,8 @@ function showManageExercisesPage() {
     renderExerciseList();
 }
 
-/* =========================
-   DATE / SORT
-========================= */
+
+/* DATE / SORT */
 
 function toggleSortOrder() {
     if (sortOrder === "newest") {
@@ -251,6 +271,7 @@ function toggleSortOrder() {
     renderSets();
 }
 
+
 function getTodayDate() {
     const today = new Date();
 
@@ -261,6 +282,7 @@ function getTodayDate() {
     return `${year}-${month}-${day}`;
 }
 
+
 function setDefaultDate() {
     const dateInput = document.getElementById("workoutDate");
     const today = getTodayDate();
@@ -268,6 +290,7 @@ function setDefaultDate() {
     dateInput.value = today;
     dateInput.max = today;
 }
+
 
 function formatDate(dateString) {
     const date = new Date(dateString);
@@ -279,17 +302,18 @@ function formatDate(dateString) {
     });
 }
 
-/* =========================
-   QUICK INPUT HELPERS
-========================= */
+
+/* QUICK INPUT HELPERS */
 
 function setReps(value) {
     document.getElementById("reps").value = value;
 }
 
+
 function toggleBodyweight() {
     setBodyweightMode(!isBodyweight);
 }
+
 
 function setBodyweightMode(value) {
     const weightInput = document.getElementById("weight");
@@ -305,13 +329,16 @@ function setBodyweightMode(value) {
         weightInput.value = "";
         weightInput.disabled = true;
         weightInput.placeholder = "Bodyweight";
+
         bodyweightButton.classList.add("active-button");
     } else {
         weightInput.disabled = false;
         weightInput.placeholder = "Weight kg";
+
         bodyweightButton.classList.remove("active-button");
     }
 }
+
 
 function turnOffBodyweight() {
     const weightInput = document.getElementById("weight");
@@ -321,6 +348,7 @@ function turnOffBodyweight() {
     }
 }
 
+
 function formatWeightAndReps(weight, reps) {
     if (weight === "BW") {
         return `BW x ${reps}`;
@@ -329,24 +357,32 @@ function formatWeightAndReps(weight, reps) {
     return `${weight}kg x ${reps}`;
 }
 
-/* =========================
-   WORKOUT TYPE SELECTION
-========================= */
+
+/* WORKOUT TYPE SELECTION */
 
 function selectUpper() {
     selectedWorkoutType = "Upper";
     renderExerciseDropdown();
 }
 
+
 function selectLower() {
     selectedWorkoutType = "Lower";
     renderExerciseDropdown();
 }
 
+
+function selectArms() {
+    selectedWorkoutType = "Arms";
+    renderExerciseDropdown();
+}
+
+
 function selectCore() {
     selectedWorkoutType = "Core";
     renderExerciseDropdown();
 }
+
 
 function renderExerciseDropdown() {
     const exerciseDropdown = document.getElementById("exercise");
@@ -357,21 +393,39 @@ function renderExerciseDropdown() {
         return;
     }
 
-    const exercises = exerciseLists[selectedWorkoutType] || [];
+    const exercises = [
+        ...(exerciseLists[selectedWorkoutType] || [])
+    ];
+
+    // Allow historical workouts to remain editable,
+    // even if an exercise has been removed or reclassified.
+
+    const editingSet = sets.find(
+        set => set.id === editingSetId
+    );
+
+    if (
+        editingSet &&
+        editingSet.workoutType === selectedWorkoutType &&
+        !exercises.includes(editingSet.exercise)
+    ) {
+        exercises.push(editingSet.exercise);
+    }
 
     exercises.forEach(function(exercise) {
         const option = document.createElement("option");
+
         option.value = exercise;
         option.textContent = exercise;
+
         exerciseDropdown.appendChild(option);
     });
 
     renderPreviousWorkouts();
 }
 
-/* =========================
-   SUPABASE WORKOUT SETS
-========================= */
+
+/* SUPABASE WORKOUT SETS */
 
 async function loadWorkoutSets() {
     const { data, error } = await supabaseClient
@@ -399,6 +453,7 @@ async function loadWorkoutSets() {
     renderPreviousWorkouts();
 }
 
+
 async function addSet() {
     const exercise = document.getElementById("exercise").value;
     const workoutDate = document.getElementById("workoutDate").value;
@@ -412,7 +467,12 @@ async function addSet() {
         return;
     }
 
-    if (selectedWorkoutType === "" || exercise === "" || workoutDate === "" || reps === "") {
+    if (
+        selectedWorkoutType === "" ||
+        exercise === "" ||
+        workoutDate === "" ||
+        reps === ""
+    ) {
         alert("Please fill in exercise, date and reps");
         return;
     }
@@ -437,6 +497,8 @@ async function addSet() {
         return;
     }
 
+    // Add a new workout set
+
     if (editingSetId === null) {
         const { error } = await supabaseClient
             .from("workout_sets")
@@ -453,7 +515,11 @@ async function addSet() {
             alert(error.message);
             return;
         }
+
     } else {
+
+        // Update an existing workout set
+
         const { error } = await supabaseClient
             .from("workout_sets")
             .update({
@@ -471,6 +537,19 @@ async function addSet() {
         }
 
         editingSetId = null;
+
+        renderExerciseDropdown();
+
+        const exerciseDropdown = document.getElementById("exercise");
+
+        if (
+            Array.from(exerciseDropdown.options).some(
+                option => option.value === exercise
+            )
+        ) {
+            exerciseDropdown.value = exercise;
+        }
+
         document.getElementById("setButton").textContent = "Add Set";
     }
 
@@ -484,6 +563,7 @@ async function addSet() {
 
     renderPreviousWorkouts();
 }
+
 
 async function deleteSet(id) {
     const confirmDelete = confirm("Delete this set?");
@@ -504,9 +584,13 @@ async function deleteSet(id) {
 
     if (editingSetId === id) {
         editingSetId = null;
+
+        renderExerciseDropdown();
+
         document.getElementById("setButton").textContent = "Add Set";
         document.getElementById("weight").value = "";
         document.getElementById("reps").value = "";
+
         setBodyweightMode(false);
     }
 
@@ -514,6 +598,7 @@ async function deleteSet(id) {
 
     renderPreviousWorkouts();
 }
+
 
 function editSet(id) {
     const setToEdit = sets.find(function(set) {
@@ -528,7 +613,8 @@ function editSet(id) {
     editingSetId = id;
 
     selectedWorkoutType = setToEdit.workoutType;
-    renderExerciseDropdown();
+
+    showLoggerPage();
 
     document.getElementById("exercise").value = setToEdit.exercise;
     document.getElementById("workoutDate").value = setToEdit.date;
@@ -538,18 +624,17 @@ function editSet(id) {
         setBodyweightMode(true);
     } else {
         setBodyweightMode(false);
+
         document.getElementById("weight").value = setToEdit.weight;
     }
 
     document.getElementById("setButton").textContent = "Save Edit";
 
-    showLoggerPage();
     renderPreviousWorkouts();
 }
 
-/* =========================
-   SUPABASE EXERCISE LISTS
-========================= */
+
+/* SUPABASE EXERCISE LISTS */
 
 async function loadExerciseLists() {
     const { data, error } = await supabaseClient
@@ -565,6 +650,7 @@ async function loadExerciseLists() {
     exerciseLists = {
         Upper: [],
         Lower: [],
+        Arms: [],
         Core: []
     };
 
@@ -574,9 +660,12 @@ async function loadExerciseLists() {
         }
     });
 
+    // Create default exercises only when all categories are empty.
+
     if (
         exerciseLists.Upper.length === 0 &&
         exerciseLists.Lower.length === 0 &&
+        exerciseLists.Arms.length === 0 &&
         exerciseLists.Core.length === 0
     ) {
         const createdDefaults = await createDefaultExercises();
@@ -592,25 +681,81 @@ async function loadExerciseLists() {
     renderExerciseList();
 }
 
+
 async function createDefaultExercises() {
     const defaultExercises = [
-        { workout_type: "Upper", exercise_name: "Pullups" },
-        { workout_type: "Upper", exercise_name: "Bench Press" },
-        { workout_type: "Upper", exercise_name: "Lateral Raises" },
-        { workout_type: "Upper", exercise_name: "Shoulder Press" },
-        { workout_type: "Upper", exercise_name: "Pullovers" },
-        { workout_type: "Upper", exercise_name: "Curls" },
 
-        { workout_type: "Lower", exercise_name: "Squats" },
-        { workout_type: "Lower", exercise_name: "Leg Extension" },
-        { workout_type: "Lower", exercise_name: "Leg Curls" },
-        { workout_type: "Lower", exercise_name: "Calf Raises" },
+        // Upper body exercises
 
-        { workout_type: "Core", exercise_name: "Plank" },
-        { workout_type: "Core", exercise_name: "Sit Ups" },
-        { workout_type: "Core", exercise_name: "Leg Raises" },
-        { workout_type: "Core", exercise_name: "Russian Twists" },
-        { workout_type: "Core", exercise_name: "Cable Crunches" }
+        {
+            workout_type: "Upper",
+            exercise_name: "Pullups"
+        },
+        {
+            workout_type: "Upper",
+            exercise_name: "Bench Press"
+        },
+        {
+            workout_type: "Upper",
+            exercise_name: "Lateral Raises"
+        },
+        {
+            workout_type: "Upper",
+            exercise_name: "Shoulder Press"
+        },
+        {
+            workout_type: "Upper",
+            exercise_name: "Pullovers"
+        },
+
+        // Lower body exercises
+
+        {
+            workout_type: "Lower",
+            exercise_name: "Squats"
+        },
+        {
+            workout_type: "Lower",
+            exercise_name: "Leg Extension"
+        },
+        {
+            workout_type: "Lower",
+            exercise_name: "Leg Curls"
+        },
+        {
+            workout_type: "Lower",
+            exercise_name: "Calf Raises"
+        },
+
+        // Arm exercises
+
+        {
+            workout_type: "Arms",
+            exercise_name: "Curls"
+        },
+
+        // Core exercises
+
+        {
+            workout_type: "Core",
+            exercise_name: "Plank"
+        },
+        {
+            workout_type: "Core",
+            exercise_name: "Sit Ups"
+        },
+        {
+            workout_type: "Core",
+            exercise_name: "Leg Raises"
+        },
+        {
+            workout_type: "Core",
+            exercise_name: "Russian Twists"
+        },
+        {
+            workout_type: "Core",
+            exercise_name: "Cable Crunches"
+        }
     ];
 
     const rows = defaultExercises.map(function(exercise) {
@@ -633,6 +778,7 @@ async function createDefaultExercises() {
     return true;
 }
 
+
 function selectManageWorkoutType(workoutType) {
     manageSelectedWorkoutType = workoutType;
 
@@ -641,6 +787,7 @@ function selectManageWorkoutType(workoutType) {
 
     renderExerciseList();
 }
+
 
 async function addCustomExercise() {
     const customExerciseInput = document.getElementById("customExercise");
@@ -662,7 +809,7 @@ async function addCustomExercise() {
         return exercise.toLowerCase() === newExercise.toLowerCase();
     });
 
-    if (alreadyExists) {
+    if (alreadyExists === true) {
         alert("This exercise already exists");
         return;
     }
@@ -686,9 +833,11 @@ async function addCustomExercise() {
 
     if (selectedWorkoutType === manageSelectedWorkoutType) {
         document.getElementById("exercise").value = newExercise;
+
         renderPreviousWorkouts();
     }
 }
+
 
 function renderExerciseList() {
     const list = document.getElementById("exerciseList");
@@ -699,8 +848,11 @@ function renderExerciseList() {
 
     if (exercises.length === 0) {
         const emptyMessage = document.createElement("p");
+
         emptyMessage.textContent = "No exercises found.";
+
         list.appendChild(emptyMessage);
+
         return;
     }
 
@@ -708,19 +860,25 @@ function renderExerciseList() {
         const item = document.createElement("li");
 
         const exerciseName = document.createElement("span");
+
         exerciseName.textContent = exercise;
+
         item.appendChild(exerciseName);
 
         const deleteButton = document.createElement("button");
+
         deleteButton.textContent = "Delete";
+
         deleteButton.onclick = function() {
             deleteCustomExercise(exercise);
         };
+
         item.appendChild(deleteButton);
 
         list.appendChild(item);
     });
 }
+
 
 async function deleteCustomExercise(exerciseName) {
     const confirmDelete = confirm(`Delete ${exerciseName}?`);
@@ -749,9 +907,8 @@ async function deleteCustomExercise(exerciseName) {
     }
 }
 
-/* =========================
-   PREVIOUS WORKOUT DISPLAY
-========================= */
+
+/* PREVIOUS WORKOUT DISPLAY */
 
 function renderPreviousWorkouts() {
     const selectedExercise = document.getElementById("exercise").value;
@@ -763,8 +920,15 @@ function renderPreviousWorkouts() {
         return;
     }
 
+    // Search by exercise name rather than workout category.
+    // This preserves previous workout references even if
+    // Curls or other exercises are reclassified under Arms.
+
     const previousSets = sets.filter(function(set) {
-        return set.exercise === selectedExercise && set.date < selectedDate;
+        return (
+            set.exercise === selectedExercise &&
+            set.date < selectedDate
+        );
     });
 
     if (previousSets.length === 0) {
@@ -790,9 +954,8 @@ function renderPreviousWorkouts() {
         `Last ${selectedExercise} on ${formatDate(previousDate)}: ${setTexts.join(", ")}`;
 }
 
-/* =========================
-   RENDER WORKOUT HISTORY
-========================= */
+
+/* RENDER WORKOUT HISTORY */
 
 function renderSets() {
     const list = document.getElementById("setList");
@@ -801,8 +964,11 @@ function renderSets() {
 
     if (sets.length === 0) {
         const emptyMessage = document.createElement("p");
+
         emptyMessage.textContent = "No workouts logged yet.";
+
         list.appendChild(emptyMessage);
+
         return;
     }
 
@@ -835,38 +1001,58 @@ function renderSets() {
 
     Object.keys(grouped).forEach(function(dateKey) {
         const dateHeading = document.createElement("h3");
+
         dateHeading.textContent = formatDate(dateKey);
+
         list.appendChild(dateHeading);
 
         Object.keys(grouped[dateKey]).forEach(function(exerciseKey) {
             const item = document.createElement("li");
 
             const label = document.createElement("span");
+
             label.textContent = `${exerciseKey}: `;
+
             item.appendChild(label);
 
             grouped[dateKey][exerciseKey].forEach(function(set) {
                 const chip = document.createElement("span");
+
                 chip.className = "set-chip";
 
                 const setText = document.createElement("span");
-                setText.textContent = formatWeightAndReps(set.weight, set.reps);
+
+                setText.textContent = formatWeightAndReps(
+                    set.weight,
+                    set.reps
+                );
+
                 chip.appendChild(setText);
 
+                // Edit button
+
                 const editButton = document.createElement("button");
+
                 editButton.textContent = "✎";
                 editButton.title = "Edit";
+
                 editButton.onclick = function() {
                     editSet(set.id);
                 };
+
                 chip.appendChild(editButton);
 
+                // Delete button
+
                 const deleteButton = document.createElement("button");
+
                 deleteButton.textContent = "×";
                 deleteButton.title = "Delete";
+
                 deleteButton.onclick = function() {
                     deleteSet(set.id);
                 };
+
                 chip.appendChild(deleteButton);
 
                 item.appendChild(chip);
@@ -877,9 +1063,8 @@ function renderSets() {
     });
 }
 
-/* =========================
-   PASSWORD RECOVERY LISTENER
-========================= */
+
+/* PASSWORD RECOVERY LISTENER */
 
 supabaseClient.auth.onAuthStateChange(function(event, session) {
     if (event === "PASSWORD_RECOVERY") {
@@ -895,9 +1080,8 @@ supabaseClient.auth.onAuthStateChange(function(event, session) {
     }
 });
 
-/* =========================
-   START APP
-========================= */
+
+/* START APP */
 
 setTimeout(function() {
     checkSession();

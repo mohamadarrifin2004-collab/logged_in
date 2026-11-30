@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Logged In</title>
-    <link rel="icon" type="image/png" href="favicon-v2.png">
+    <link rel="icon" type="image/png" href="favicon.ico">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -75,6 +75,10 @@
                     Lower
                 </button>
 
+                <button onclick="selectArms()">
+                    Arms
+                </button>
+
                 <button onclick="selectCore()">
                     Core
                 </button>
@@ -86,12 +90,12 @@
                 <input id="workoutDate" type="date" onchange="renderPreviousWorkouts()">
 
                 <div class="weight-row">
-                    <input 
-                        id="weight" 
-                        type="number" 
-                        step="0.5" 
-                        min="0" 
-                        placeholder="Weight kg" 
+                    <input
+                        id="weight"
+                        type="number"
+                        step="0.5"
+                        min="0"
+                        placeholder="Weight kg"
                         oninput="turnOffBodyweight()"
                     >
 
@@ -148,6 +152,10 @@
 
                 <button onclick="selectManageWorkoutType('Lower')">
                     Lower
+                </button>
+
+                <button onclick="selectManageWorkoutType('Arms')">
+                    Arms
                 </button>
 
                 <button onclick="selectManageWorkoutType('Core')">
