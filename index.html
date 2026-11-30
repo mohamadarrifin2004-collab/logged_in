@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Logged In</title>
-    <link rel="icon" type="image/png" href="favicon.ico">
+
+    <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -12,155 +14,444 @@
 
     <h1>Logged In</h1>
 
-    <!-- Login / Sign Up Page -->
+    <!-- LOGIN PAGE -->
+
     <div id="authPage">
+
         <h3>Login</h3>
 
         <div class="auth-row">
+
             <input id="email" type="email" placeholder="Email">
 
             <input id="password" type="password" placeholder="Password">
 
-            <button onclick="signUp()">
-                Sign Up
-            </button>
+            <button onclick="signUp()">Sign Up</button>
 
-            <button onclick="signIn()">
-                Sign In
-            </button>
+            <button onclick="signIn()">Sign In</button>
 
             <button onclick="sendPasswordReset()">
                 Forgot Password?
             </button>
+
         </div>
+
     </div>
 
-    <!-- Reset Password Page -->
+
+    <!-- RESET PASSWORD PAGE -->
+
     <div id="resetPasswordPage" style="display: none;">
+
         <h3>Reset Password</h3>
 
         <div class="auth-row">
-            <input id="newPassword" type="password" placeholder="New password">
+
+            <input id="newPassword"
+                   type="password"
+                   placeholder="New password">
 
             <button onclick="updatePassword()">
                 Update Password
             </button>
+
         </div>
+
     </div>
 
-    <!-- Main App Page -->
+
+    <!-- MAIN APPLICATION -->
+
     <div id="appPage" style="display: none;">
 
         <div class="nav-row">
-            <button onclick="signOut()">
-                Logout
-            </button>
+
+            <button onclick="signOut()">Logout</button>
+
         </div>
 
-        <!-- Main workout logging page -->
+
+        <!-- PAGE NAVIGATION -->
+
+        <div class="page-nav">
+
+            <button id="loggerNavButton"
+                    onclick="showLoggerPage()">
+                Workout Logger
+            </button>
+
+            <button id="historyNavButton"
+                    onclick="showHistoryPage()">
+                Workout History
+            </button>
+
+            <button id="progressNavButton"
+                    onclick="showProgressPage()">
+                Exercise Progress
+            </button>
+
+            <button id="manageNavButton"
+                    onclick="showManageExercisesPage()">
+                Manage Exercises
+            </button>
+
+        </div>
+
+
+        <!-- WORKOUT LOGGER -->
+
         <div id="loggerPage">
 
-            <div class="nav-row">
-                <button onclick="showManageExercisesPage()">
-                    Manage Exercises
-                </button>
-            </div>
-
             <div class="workout-type-row">
-                <button onclick="selectUpper()">
+
+                <button id="upperButton" onclick="selectUpper()">
                     Upper
                 </button>
 
-                <button onclick="selectLower()">
+                <button id="lowerButton" onclick="selectLower()">
                     Lower
                 </button>
 
-                <button onclick="selectArms()">
+                <button id="armsButton" onclick="selectArms()">
                     Arms
                 </button>
 
-                <button onclick="selectCore()">
+                <button id="coreButton" onclick="selectCore()">
                     Core
                 </button>
+
             </div>
 
-            <div class="form-row">
-                <select id="exercise" onchange="renderPreviousWorkouts()"></select>
 
-                <input id="workoutDate" type="date" onchange="renderPreviousWorkouts()">
+            <div class="form-row">
+
+                <select id="exercise"
+                        onchange="renderPreviousWorkouts()">
+                </select>
+
+                <input id="workoutDate"
+                       type="date"
+                       onchange="handleWorkoutDateChange()">
 
                 <div class="weight-row">
-                    <input
-                        id="weight"
-                        type="number"
-                        step="0.5"
-                        min="0"
-                        placeholder="Weight kg"
-                        oninput="turnOffBodyweight()"
-                    >
 
-                    <button id="bodyweightButton" type="button" onclick="toggleBodyweight()">
+                    <input id="weight"
+                           type="number"
+                           step="any"
+                           min="0"
+                           placeholder="Weight kg"
+                           oninput="turnOffBodyweight()">
+
+                    <button id="bodyweightButton"
+                            onclick="toggleBodyweight()">
                         BW
                     </button>
+
                 </div>
 
-                <input id="reps" type="number" min="1" placeholder="Reps">
+                <input id="reps"
+                       type="number"
+                       min="1"
+                       step="1"
+                       placeholder="Reps">
 
                 <button id="setButton" onclick="addSet()">
                     Add Set
                 </button>
+
+                <button id="cancelEditButton"
+                        onclick="cancelEdit()"
+                        style="display: none;">
+                    Cancel Edit
+                </button>
+
             </div>
+
+
+            <!-- QUICK REPS -->
 
             <div class="quick-reps-row">
+
                 <span>Quick reps:</span>
 
-                <button type="button" onclick="setReps(5)">5</button>
-                <button type="button" onclick="setReps(6)">6</button>
-                <button type="button" onclick="setReps(7)">7</button>
-                <button type="button" onclick="setReps(8)">8</button>
-                <button type="button" onclick="setReps(9)">9</button>
-                <button type="button" onclick="setReps(10)">10</button>
+                <button onclick="setReps(5)">5</button>
+                <button onclick="setReps(6)">6</button>
+                <button onclick="setReps(7)">7</button>
+                <button onclick="setReps(8)">8</button>
+                <button onclick="setReps(9)">9</button>
+                <button onclick="setReps(10)">10</button>
+
             </div>
+
 
             <p id="previousWorkout"></p>
 
+
+            <!-- SELECTED DAY'S WORKOUT -->
+
+            <section class="session-section">
+
+                <h3 id="sessionHeading">
+                    Today's Workout
+                </h3>
+
+                <p id="sessionDate" class="session-date"></p>
+
+                <div class="session-summary">
+
+                    <div class="summary-item">
+                        <span class="summary-label">Exercises</span>
+                        <strong id="exerciseCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="summary-label">Sets</span>
+                        <strong id="setCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span class="summary-label">Total Reps</span>
+                        <strong id="totalReps">0</strong>
+                    </div>
+
+                </div>
+
+                <ul id="todaySetList"></ul>
+
+                <button class="view-history-button"
+                        onclick="showHistoryPage()">
+                    View Full Workout History
+                </button>
+
+            </section>
+
+        </div>
+
+
+        <!-- WORKOUT HISTORY -->
+
+        <div id="historyPage" style="display: none;">
+
             <h3>Workout History</h3>
 
-            <button onclick="toggleSortOrder()">
-                Sort
-            </button>
+            <div class="history-controls">
+
+                <button id="sortButton"
+                        onclick="toggleSortOrder()">
+                    Newest First
+                </button>
+
+            </div>
 
             <ul id="setList"></ul>
 
         </div>
 
-        <!-- Exercise management page -->
-        <div id="manageExercisesPage" style="display: none;">
 
-            <div class="nav-row">
-                <button onclick="showLoggerPage()">
-                    Back to Logger
+        <!-- EXERCISE PROGRESS -->
+
+        <div id="progressPage" style="display: none;">
+
+            <h3>Exercise Progress</h3>
+
+
+            <!-- PROGRESS CATEGORY SELECTION -->
+
+            <div class="workout-type-row">
+
+                <button id="progressUpperButton"
+                        onclick="selectProgressCategory('Upper')">
+                    Upper
                 </button>
+
+                <button id="progressLowerButton"
+                        onclick="selectProgressCategory('Lower')">
+                    Lower
+                </button>
+
+                <button id="progressArmsButton"
+                        onclick="selectProgressCategory('Arms')">
+                    Arms
+                </button>
+
+                <button id="progressCoreButton"
+                        onclick="selectProgressCategory('Core')">
+                    Core
+                </button>
+
             </div>
+
+
+            <!-- PROGRESS CONTROLS -->
+
+            <div class="progress-controls">
+
+                <label for="progressExercise">
+                    Select Exercise
+                </label>
+
+                <select id="progressExercise"
+                        onchange="renderProgress()">
+                </select>
+
+
+                <!-- ARCHIVED EXERCISES -->
+
+                <label class="archive-toggle"
+                       for="includeArchivedExercises">
+
+                    <input id="includeArchivedExercises"
+                           type="checkbox"
+                           onchange="toggleArchivedExercises()">
+
+                    <span>Include archived exercises</span>
+
+                </label>
+
+                <p id="progressExerciseCount"
+                   class="exercise-count">
+                </p>
+
+
+                <!-- TIME PERIOD -->
+
+                <label for="progressPeriod">
+                    Time Period
+                </label>
+
+                <select id="progressPeriod"
+                        onchange="renderProgress()">
+
+                    <option value="all">All Time</option>
+                    <option value="30">Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                    <option value="180">Last 6 Months</option>
+                    <option value="365">Last Year</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- PROGRESS STATISTICS -->
+
+            <div class="session-summary progress-summary">
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        Heaviest Weight
+                    </span>
+
+                    <strong id="progressMaxWeight">—</strong>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        Training Days
+                    </span>
+
+                    <strong id="progressSessions">0</strong>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        Total Sets
+                    </span>
+
+                    <strong id="progressTotalSets">0</strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- GRAPH METRIC SELECTION -->
+
+            <div class="progress-metric-row">
+
+                <button id="weightMetricButton"
+                        onclick="selectProgressMetric('weight')">
+                    Weight
+                </button>
+
+                <button id="repsMetricButton"
+                        onclick="selectProgressMetric('reps')">
+                    Reps
+                </button>
+
+                <button id="volumeMetricButton"
+                        onclick="selectProgressMetric('volume')">
+                    Volume
+                </button>
+
+            </div>
+
+
+            <!-- PROGRESS GRAPH -->
+
+            <div class="progress-chart-container">
+
+                <p id="progressChartTitle"></p>
+
+                <div class="chart-wrapper" id="progressChartWrapper">
+
+                    <canvas id="progressChart"></canvas>
+
+                </div>
+
+                <p id="progressEmptyMessage"
+                   class="empty-message">
+                </p>
+
+            </div>
+
+            <p id="progressMetricExplanation"
+               class="metric-explanation">
+            </p>
+
+
+            <!-- RECENT PERFORMANCE -->
+
+            <h3>Recent Performance</h3>
+
+            <div id="progressRecentSessions"></div>
+
+        </div>
+
+
+        <!-- MANAGE EXERCISES -->
+
+        <div id="manageExercisesPage" style="display: none;">
 
             <h3>Manage Exercises</h3>
 
             <div class="workout-type-row">
-                <button onclick="selectManageWorkoutType('Upper')">
+
+                <button id="manageUpperButton"
+                        onclick="selectManageWorkoutType('Upper')">
                     Upper
                 </button>
 
-                <button onclick="selectManageWorkoutType('Lower')">
+                <button id="manageLowerButton"
+                        onclick="selectManageWorkoutType('Lower')">
                     Lower
                 </button>
 
-                <button onclick="selectManageWorkoutType('Arms')">
+                <button id="manageArmsButton"
+                        onclick="selectManageWorkoutType('Arms')">
                     Arms
                 </button>
 
-                <button onclick="selectManageWorkoutType('Core')">
+                <button id="manageCoreButton"
+                        onclick="selectManageWorkoutType('Core')">
                     Core
                 </button>
+
             </div>
 
             <p id="manageExerciseTypeDisplay">
@@ -168,11 +459,14 @@
             </p>
 
             <div class="custom-exercise-row">
-                <input id="customExercise" placeholder="New exercise name">
+
+                <input id="customExercise"
+                       placeholder="New exercise name">
 
                 <button onclick="addCustomExercise()">
                     Add Exercise
                 </button>
+
             </div>
 
             <h4>Current Exercises</h4>
@@ -183,7 +477,19 @@
 
     </div>
 
+
+    <!-- SUPABASE -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+    <!-- CHART.JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+
+    <!-- MAIN APPLICATION -->
+
     <script src="script.js"></script>
 
 </body>
