@@ -1,18 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Logged In</title>
 
     <link rel="icon" href="favicon.ico">
+
     <link rel="stylesheet" href="style.css">
+
+
+    <!-- PROGRESSIVE WEB APP -->
+
+    <link rel="manifest" href="manifest.json">
+
+    <meta name="theme-color" content="#ffffff">
+
+    <meta name="description"
+          content="Personal workout and exercise progress tracker">
+
+
+    <!-- APPLE IOS SUPPORT -->
+
+    <link rel="apple-touch-icon"
+          href="apple-touch-icon.png">
+
+    <meta name="apple-mobile-web-app-capable"
+          content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="default">
+
+    <meta name="apple-mobile-web-app-title"
+          content="Logged In">
+
 </head>
+
 
 <body>
 
     <h1>Logged In</h1>
+
 
     <!-- LOGIN PAGE -->
 
@@ -22,13 +55,21 @@
 
         <div class="auth-row">
 
-            <input id="email" type="email" placeholder="Email">
+            <input id="email"
+                   type="email"
+                   placeholder="Email">
 
-            <input id="password" type="password" placeholder="Password">
+            <input id="password"
+                   type="password"
+                   placeholder="Password">
 
-            <button onclick="signUp()">Sign Up</button>
+            <button onclick="signUp()">
+                Sign Up
+            </button>
 
-            <button onclick="signIn()">Sign In</button>
+            <button onclick="signIn()">
+                Sign In
+            </button>
 
             <button onclick="sendPasswordReset()">
                 Forgot Password?
@@ -66,7 +107,9 @@
 
         <div class="nav-row">
 
-            <button onclick="signOut()">Logout</button>
+            <button onclick="signOut()">
+                Logout
+            </button>
 
         </div>
 
@@ -102,26 +145,35 @@
 
         <div id="loggerPage">
 
+
+            <!-- WORKOUT CATEGORY SELECTION -->
+
             <div class="workout-type-row">
 
-                <button id="upperButton" onclick="selectUpper()">
+                <button id="upperButton"
+                        onclick="selectUpper()">
                     Upper
                 </button>
 
-                <button id="lowerButton" onclick="selectLower()">
+                <button id="lowerButton"
+                        onclick="selectLower()">
                     Lower
                 </button>
 
-                <button id="armsButton" onclick="selectArms()">
+                <button id="armsButton"
+                        onclick="selectArms()">
                     Arms
                 </button>
 
-                <button id="coreButton" onclick="selectCore()">
+                <button id="coreButton"
+                        onclick="selectCore()">
                     Core
                 </button>
 
             </div>
 
+
+            <!-- WORKOUT INPUT -->
 
             <div class="form-row">
 
@@ -155,7 +207,8 @@
                        step="1"
                        placeholder="Reps">
 
-                <button id="setButton" onclick="addSet()">
+                <button id="setButton"
+                        onclick="addSet()">
                     Add Set
                 </button>
 
@@ -175,14 +228,21 @@
                 <span>Quick reps:</span>
 
                 <button onclick="setReps(5)">5</button>
+
                 <button onclick="setReps(6)">6</button>
+
                 <button onclick="setReps(7)">7</button>
+
                 <button onclick="setReps(8)">8</button>
+
                 <button onclick="setReps(9)">9</button>
+
                 <button onclick="setReps(10)">10</button>
 
             </div>
 
+
+            <!-- PREVIOUS WORKOUT REFERENCE -->
 
             <p id="previousWorkout"></p>
 
@@ -195,28 +255,54 @@
                     Today's Workout
                 </h3>
 
-                <p id="sessionDate" class="session-date"></p>
+                <p id="sessionDate"
+                   class="session-date">
+                </p>
+
+
+                <!-- WORKOUT SUMMARY -->
 
                 <div class="session-summary">
 
                     <div class="summary-item">
-                        <span class="summary-label">Exercises</span>
+
+                        <span class="summary-label">
+                            Exercises
+                        </span>
+
                         <strong id="exerciseCount">0</strong>
+
                     </div>
 
                     <div class="summary-item">
-                        <span class="summary-label">Sets</span>
+
+                        <span class="summary-label">
+                            Sets
+                        </span>
+
                         <strong id="setCount">0</strong>
+
                     </div>
 
                     <div class="summary-item">
-                        <span class="summary-label">Total Reps</span>
+
+                        <span class="summary-label">
+                            Total Reps
+                        </span>
+
                         <strong id="totalReps">0</strong>
+
                     </div>
 
                 </div>
 
+
+                <!-- TODAY'S WORKOUT SETS -->
+
                 <ul id="todaySetList"></ul>
+
+
+                <!-- VIEW FULL HISTORY -->
 
                 <button class="view-history-button"
                         onclick="showHistoryPage()">
@@ -228,7 +314,7 @@
         </div>
 
 
-        <!-- WORKOUT HISTORY -->
+        <!-- WORKOUT HISTORY PAGE -->
 
         <div id="historyPage" style="display: none;">
 
@@ -248,7 +334,7 @@
         </div>
 
 
-        <!-- EXERCISE PROGRESS -->
+        <!-- EXERCISE PROGRESS PAGE -->
 
         <div id="progressPage" style="display: none;">
 
@@ -286,6 +372,9 @@
 
             <div class="progress-controls">
 
+
+                <!-- EXERCISE SELECTION -->
+
                 <label for="progressExercise">
                     Select Exercise
                 </label>
@@ -304,7 +393,9 @@
                            type="checkbox"
                            onchange="toggleArchivedExercises()">
 
-                    <span>Include archived exercises</span>
+                    <span>
+                        Include archived exercises
+                    </span>
 
                 </label>
 
@@ -322,11 +413,25 @@
                 <select id="progressPeriod"
                         onchange="renderProgress()">
 
-                    <option value="all">All Time</option>
-                    <option value="30">Last 30 Days</option>
-                    <option value="90">Last 90 Days</option>
-                    <option value="180">Last 6 Months</option>
-                    <option value="365">Last Year</option>
+                    <option value="all">
+                        All Time
+                    </option>
+
+                    <option value="30">
+                        Last 30 Days
+                    </option>
+
+                    <option value="90">
+                        Last 90 Days
+                    </option>
+
+                    <option value="180">
+                        Last 6 Months
+                    </option>
+
+                    <option value="365">
+                        Last Year
+                    </option>
 
                 </select>
 
@@ -398,7 +503,8 @@
 
                 <p id="progressChartTitle"></p>
 
-                <div class="chart-wrapper" id="progressChartWrapper">
+                <div class="chart-wrapper"
+                     id="progressChartWrapper">
 
                     <canvas id="progressChart"></canvas>
 
@@ -424,11 +530,14 @@
         </div>
 
 
-        <!-- MANAGE EXERCISES -->
+        <!-- MANAGE EXERCISES PAGE -->
 
         <div id="manageExercisesPage" style="display: none;">
 
             <h3>Manage Exercises</h3>
+
+
+            <!-- MANAGE EXERCISES CATEGORY SELECTION -->
 
             <div class="workout-type-row">
 
@@ -458,6 +567,9 @@
                 Selected: Upper
             </p>
 
+
+            <!-- ADD CUSTOM EXERCISE -->
+
             <div class="custom-exercise-row">
 
                 <input id="customExercise"
@@ -468,6 +580,9 @@
                 </button>
 
             </div>
+
+
+            <!-- CURRENT EXERCISES -->
 
             <h4>Current Exercises</h4>
 
@@ -493,4 +608,5 @@
     <script src="script.js"></script>
 
 </body>
+
 </html>
