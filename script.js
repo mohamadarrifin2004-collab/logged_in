@@ -24,7 +24,7 @@ let exerciseLists = {
 };
 
 
-/* AUTH */
+/* AUTHENTICATION */
 
 async function signUp() {
     const email = document.getElementById("email").value;
@@ -384,7 +384,70 @@ function selectCore() {
 }
 
 
+/* HIGHLIGHT SELECTED WORKOUT CATEGORY */
+
+function highlightSelectedCategory() {
+    const buttons = {
+        Upper: document.getElementById("upperButton"),
+        Lower: document.getElementById("lowerButton"),
+        Arms: document.getElementById("armsButton"),
+        Core: document.getElementById("coreButton")
+    };
+
+    Object.keys(buttons).forEach(function(category) {
+        const button = buttons[category];
+
+        if (button !== null) {
+            const isSelected = category === selectedWorkoutType;
+
+            button.classList.toggle(
+                "active-category",
+                isSelected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(isSelected)
+            );
+        }
+    });
+}
+
+
+/* HIGHLIGHT MANAGE EXERCISES CATEGORY */
+
+function highlightManageCategory() {
+    const buttons = {
+        Upper: document.getElementById("manageUpperButton"),
+        Lower: document.getElementById("manageLowerButton"),
+        Arms: document.getElementById("manageArmsButton"),
+        Core: document.getElementById("manageCoreButton")
+    };
+
+    Object.keys(buttons).forEach(function(category) {
+        const button = buttons[category];
+
+        if (button !== null) {
+            const isSelected = category === manageSelectedWorkoutType;
+
+            button.classList.toggle(
+                "active-category",
+                isSelected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(isSelected)
+            );
+        }
+    });
+}
+
+
 function renderExerciseDropdown() {
+
+    highlightSelectedCategory();
+
     const exerciseDropdown = document.getElementById("exercise");
 
     exerciseDropdown.innerHTML = "";
@@ -397,8 +460,8 @@ function renderExerciseDropdown() {
         ...(exerciseLists[selectedWorkoutType] || [])
     ];
 
-    // Allow historical workouts to remain editable,
-    // even if an exercise has been removed or reclassified.
+    // Preserve historical workout editing even if
+    // an exercise has been removed or reclassified.
 
     const editingSet = sets.find(
         set => set.id === editingSetId
@@ -497,9 +560,10 @@ async function addSet() {
         return;
     }
 
-    // Add a new workout set
-
     if (editingSetId === null) {
+
+        // Add a new workout set.
+
         const { error } = await supabaseClient
             .from("workout_sets")
             .insert({
@@ -518,7 +582,7 @@ async function addSet() {
 
     } else {
 
-        // Update an existing workout set
+        // Update an existing workout set.
 
         const { error } = await supabaseClient
             .from("workout_sets")
@@ -611,7 +675,6 @@ function editSet(id) {
     }
 
     editingSetId = id;
-
     selectedWorkoutType = setToEdit.workoutType;
 
     showLoggerPage();
@@ -660,8 +723,6 @@ async function loadExerciseLists() {
         }
     });
 
-    // Create default exercises only when all categories are empty.
-
     if (
         exerciseLists.Upper.length === 0 &&
         exerciseLists.Lower.length === 0 &&
@@ -685,77 +746,32 @@ async function loadExerciseLists() {
 async function createDefaultExercises() {
     const defaultExercises = [
 
-        // Upper body exercises
+        // Upper body
 
-        {
-            workout_type: "Upper",
-            exercise_name: "Pullups"
-        },
-        {
-            workout_type: "Upper",
-            exercise_name: "Bench Press"
-        },
-        {
-            workout_type: "Upper",
-            exercise_name: "Lateral Raises"
-        },
-        {
-            workout_type: "Upper",
-            exercise_name: "Shoulder Press"
-        },
-        {
-            workout_type: "Upper",
-            exercise_name: "Pullovers"
-        },
+        { workout_type: "Upper", exercise_name: "Pullups" },
+        { workout_type: "Upper", exercise_name: "Bench Press" },
+        { workout_type: "Upper", exercise_name: "Lateral Raises" },
+        { workout_type: "Upper", exercise_name: "Shoulder Press" },
+        { workout_type: "Upper", exercise_name: "Pullovers" },
 
-        // Lower body exercises
+        // Lower body
 
-        {
-            workout_type: "Lower",
-            exercise_name: "Squats"
-        },
-        {
-            workout_type: "Lower",
-            exercise_name: "Leg Extension"
-        },
-        {
-            workout_type: "Lower",
-            exercise_name: "Leg Curls"
-        },
-        {
-            workout_type: "Lower",
-            exercise_name: "Calf Raises"
-        },
+        { workout_type: "Lower", exercise_name: "Squats" },
+        { workout_type: "Lower", exercise_name: "Leg Extension" },
+        { workout_type: "Lower", exercise_name: "Leg Curls" },
+        { workout_type: "Lower", exercise_name: "Calf Raises" },
 
-        // Arm exercises
+        // Arms
 
-        {
-            workout_type: "Arms",
-            exercise_name: "Curls"
-        },
+        { workout_type: "Arms", exercise_name: "Curls" },
 
-        // Core exercises
+        // Core
 
-        {
-            workout_type: "Core",
-            exercise_name: "Plank"
-        },
-        {
-            workout_type: "Core",
-            exercise_name: "Sit Ups"
-        },
-        {
-            workout_type: "Core",
-            exercise_name: "Leg Raises"
-        },
-        {
-            workout_type: "Core",
-            exercise_name: "Russian Twists"
-        },
-        {
-            workout_type: "Core",
-            exercise_name: "Cable Crunches"
-        }
+        { workout_type: "Core", exercise_name: "Plank" },
+        { workout_type: "Core", exercise_name: "Sit Ups" },
+        { workout_type: "Core", exercise_name: "Leg Raises" },
+        { workout_type: "Core", exercise_name: "Russian Twists" },
+        { workout_type: "Core", exercise_name: "Cable Crunches" }
     ];
 
     const rows = defaultExercises.map(function(exercise) {
@@ -840,6 +856,9 @@ async function addCustomExercise() {
 
 
 function renderExerciseList() {
+
+    highlightManageCategory();
+
     const list = document.getElementById("exerciseList");
 
     list.innerHTML = "";
@@ -920,9 +939,7 @@ function renderPreviousWorkouts() {
         return;
     }
 
-    // Search by exercise name rather than workout category.
-    // This preserves previous workout references even if
-    // Curls or other exercises are reclassified under Arms.
+    // Search by exercise name instead of category.
 
     const previousSets = sets.filter(function(set) {
         return (

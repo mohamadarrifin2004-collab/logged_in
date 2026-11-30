@@ -15,7 +15,9 @@ h4 {
     margin-bottom: 12px;
 }
 
+
 /* General form controls */
+
 button,
 select,
 input {
@@ -35,7 +37,9 @@ select {
     min-width: 120px;
 }
 
+
 /* Date input */
+
 input[type="date"] {
     height: 38px;
     padding: 8px;
@@ -47,7 +51,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }
 
+
 /* Login and reset password section */
+
 .auth-row {
     display: flex;
     flex-wrap: wrap;
@@ -64,14 +70,18 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     min-width: 70px;
 }
 
+
 /* Navigation buttons */
+
 .nav-row {
     display: flex;
     gap: 8px;
     margin-bottom: 16px;
 }
 
+
 /* Workout type buttons */
+
 .workout-type-row {
     display: flex;
     flex-wrap: wrap;
@@ -79,7 +89,19 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     margin-bottom: 12px;
 }
 
+
+/* Selected workout category */
+
+.workout-type-row button.active-category {
+    background-color: #222222;
+    color: white;
+    border: 1px solid #222222;
+    font-weight: bold;
+}
+
+
 /* Main workout input row */
+
 .form-row {
     display: flex;
     flex-wrap: wrap;
@@ -87,7 +109,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     align-items: center;
 }
 
+
 /* Weight input + BW button */
+
 .weight-row {
     display: flex;
     gap: 8px;
@@ -103,13 +127,17 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     min-width: 48px;
 }
 
+
 /* Active BW button */
+
 .active-button {
     font-weight: bold;
     border: 2px solid black;
 }
 
+
 /* Quick reps buttons */
+
 .quick-reps-row {
     display: flex;
     flex-wrap: wrap;
@@ -130,7 +158,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     padding: 6px 10px;
 }
 
+
 /* Manage exercises input row */
+
 .custom-exercise-row {
     display: flex;
     flex-wrap: wrap;
@@ -139,11 +169,17 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     align-items: center;
 }
 
+
+/* Previous workout */
+
 #previousWorkout {
     margin-top: 16px;
     font-weight: bold;
     line-height: 1.4;
 }
+
+
+/* Workout history and exercise lists */
 
 #setList,
 #exerciseList {
@@ -154,7 +190,9 @@ li {
     margin-bottom: 8px;
 }
 
+
 /* Workout set chips */
+
 .set-chip {
     display: inline-block;
     padding: 4px 6px;
@@ -171,7 +209,9 @@ li {
     cursor: pointer;
 }
 
+
 /* Exercise management list */
+
 #exerciseList li {
     display: flex;
     align-items: center;
@@ -185,8 +225,11 @@ li {
     font-size: 12px;
 }
 
+
 /* Mobile layout */
+
 @media (max-width: 600px) {
+
     body {
         max-width: none;
         padding: 16px;

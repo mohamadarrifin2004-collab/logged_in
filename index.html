@@ -18,20 +18,11 @@
 
         <div class="auth-row">
             <input id="email" type="email" placeholder="Email">
-
             <input id="password" type="password" placeholder="Password">
 
-            <button onclick="signUp()">
-                Sign Up
-            </button>
-
-            <button onclick="signIn()">
-                Sign In
-            </button>
-
-            <button onclick="sendPasswordReset()">
-                Forgot Password?
-            </button>
+            <button onclick="signUp()">Sign Up</button>
+            <button onclick="signIn()">Sign In</button>
+            <button onclick="sendPasswordReset()">Forgot Password?</button>
         </div>
     </div>
 
@@ -41,10 +32,7 @@
 
         <div class="auth-row">
             <input id="newPassword" type="password" placeholder="New password">
-
-            <button onclick="updatePassword()">
-                Update Password
-            </button>
+            <button onclick="updatePassword()">Update Password</button>
         </div>
     </div>
 
@@ -52,12 +40,10 @@
     <div id="appPage" style="display: none;">
 
         <div class="nav-row">
-            <button onclick="signOut()">
-                Logout
-            </button>
+            <button onclick="signOut()">Logout</button>
         </div>
 
-        <!-- Main workout logging page -->
+        <!-- Workout Logger -->
         <div id="loggerPage">
 
             <div class="nav-row">
@@ -67,24 +53,25 @@
             </div>
 
             <div class="workout-type-row">
-                <button onclick="selectUpper()">
+                <button id="upperButton" onclick="selectUpper()">
                     Upper
                 </button>
 
-                <button onclick="selectLower()">
+                <button id="lowerButton" onclick="selectLower()">
                     Lower
                 </button>
 
-                <button onclick="selectArms()">
+                <button id="armsButton" onclick="selectArms()">
                     Arms
                 </button>
 
-                <button onclick="selectCore()">
+                <button id="coreButton" onclick="selectCore()">
                     Core
                 </button>
             </div>
 
             <div class="form-row">
+
                 <select id="exercise" onchange="renderPreviousWorkouts()"></select>
 
                 <input id="workoutDate" type="date" onchange="renderPreviousWorkouts()">
@@ -109,6 +96,7 @@
                 <button id="setButton" onclick="addSet()">
                     Add Set
                 </button>
+
             </div>
 
             <div class="quick-reps-row">
@@ -126,15 +114,13 @@
 
             <h3>Workout History</h3>
 
-            <button onclick="toggleSortOrder()">
-                Sort
-            </button>
+            <button onclick="toggleSortOrder()">Sort</button>
 
             <ul id="setList"></ul>
 
         </div>
 
-        <!-- Exercise management page -->
+        <!-- Manage Exercises -->
         <div id="manageExercisesPage" style="display: none;">
 
             <div class="nav-row">
@@ -146,21 +132,27 @@
             <h3>Manage Exercises</h3>
 
             <div class="workout-type-row">
-                <button onclick="selectManageWorkoutType('Upper')">
+
+                <button id="manageUpperButton"
+                        onclick="selectManageWorkoutType('Upper')">
                     Upper
                 </button>
 
-                <button onclick="selectManageWorkoutType('Lower')">
+                <button id="manageLowerButton"
+                        onclick="selectManageWorkoutType('Lower')">
                     Lower
                 </button>
 
-                <button onclick="selectManageWorkoutType('Arms')">
+                <button id="manageArmsButton"
+                        onclick="selectManageWorkoutType('Arms')">
                     Arms
                 </button>
 
-                <button onclick="selectManageWorkoutType('Core')">
+                <button id="manageCoreButton"
+                        onclick="selectManageWorkoutType('Core')">
                     Core
                 </button>
+
             </div>
 
             <p id="manageExerciseTypeDisplay">
