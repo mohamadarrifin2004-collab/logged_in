@@ -14,7 +14,7 @@
 
     <h1>Logged In</h1>
 
-    <!-- Login / Sign Up Page -->
+    <!-- Login Page -->
 
     <div id="authPage">
 
@@ -85,6 +85,11 @@
                 Workout History
             </button>
 
+            <button id="progressNavButton"
+                    onclick="showProgressPage()">
+                Exercise Progress
+            </button>
+
             <button id="manageNavButton"
                     onclick="showManageExercisesPage()">
                 Manage Exercises
@@ -93,36 +98,30 @@
         </div>
 
 
-        <!-- Workout Logger Page -->
+        <!-- Workout Logger -->
 
         <div id="loggerPage">
 
             <div class="workout-type-row">
 
-                <button id="upperButton"
-                        onclick="selectUpper()">
+                <button id="upperButton" onclick="selectUpper()">
                     Upper
                 </button>
 
-                <button id="lowerButton"
-                        onclick="selectLower()">
+                <button id="lowerButton" onclick="selectLower()">
                     Lower
                 </button>
 
-                <button id="armsButton"
-                        onclick="selectArms()">
+                <button id="armsButton" onclick="selectArms()">
                     Arms
                 </button>
 
-                <button id="coreButton"
-                        onclick="selectCore()">
+                <button id="coreButton" onclick="selectCore()">
                     Core
                 </button>
 
             </div>
 
-
-            <!-- Workout Input -->
 
             <div class="form-row">
 
@@ -144,7 +143,6 @@
                            oninput="turnOffBodyweight()">
 
                     <button id="bodyweightButton"
-                            type="button"
                             onclick="toggleBodyweight()">
                         BW
                     </button>
@@ -157,8 +155,7 @@
                        step="1"
                        placeholder="Reps">
 
-                <button id="setButton"
-                        onclick="addSet()">
+                <button id="setButton" onclick="addSet()">
                     Add Set
                 </button>
 
@@ -186,9 +183,6 @@
 
             </div>
 
-
-            <!-- Previous Workout Reference -->
-
             <p id="previousWorkout"></p>
 
 
@@ -196,54 +190,30 @@
 
             <section class="session-section">
 
-                <h3 id="sessionHeading">
-                    Today's Workout
-                </h3>
+                <h3 id="sessionHeading">Today's Workout</h3>
 
                 <p id="sessionDate" class="session-date"></p>
-
-
-                <!-- Workout Summary -->
 
                 <div class="session-summary">
 
                     <div class="summary-item">
-
-                        <span class="summary-label">
-                            Exercises
-                        </span>
-
+                        <span class="summary-label">Exercises</span>
                         <strong id="exerciseCount">0</strong>
-
                     </div>
 
                     <div class="summary-item">
-
-                        <span class="summary-label">
-                            Sets
-                        </span>
-
+                        <span class="summary-label">Sets</span>
                         <strong id="setCount">0</strong>
-
                     </div>
 
                     <div class="summary-item">
-
-                        <span class="summary-label">
-                            Total Reps
-                        </span>
-
+                        <span class="summary-label">Total Reps</span>
                         <strong id="totalReps">0</strong>
-
                     </div>
 
                 </div>
 
-
-                <!-- Selected Day's Sets -->
-
                 <ul id="todaySetList"></ul>
-
 
                 <button class="view-history-button"
                         onclick="showHistoryPage()">
@@ -255,7 +225,7 @@
         </div>
 
 
-        <!-- Workout History Page -->
+        <!-- Workout History -->
 
         <div id="historyPage" style="display: none;">
 
@@ -275,7 +245,134 @@
         </div>
 
 
-        <!-- Manage Exercises Page -->
+        <!-- Exercise Progress -->
+
+        <div id="progressPage" style="display: none;">
+
+            <h3>Exercise Progress</h3>
+
+            <!-- Progress Exercise Selection -->
+
+            <div class="progress-controls">
+
+                <label for="progressExercise">
+                    Select Exercise
+                </label>
+
+                <select id="progressExercise"
+                        onchange="renderProgress()">
+                </select>
+
+                <label for="progressPeriod">
+                    Time Period
+                </label>
+
+                <select id="progressPeriod"
+                        onchange="renderProgress()">
+
+                    <option value="all">All Time</option>
+                    <option value="30">Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                    <option value="180">Last 6 Months</option>
+                    <option value="365">Last Year</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Progress Statistics -->
+
+            <div class="session-summary progress-summary">
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        Heaviest Weight
+                    </span>
+
+                    <strong id="progressMaxWeight">—</strong>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        Training Days
+                    </span>
+
+                    <strong id="progressSessions">0</strong>
+
+                </div>
+
+                <div class="summary-item">
+
+                    <span class="summary-label">
+                        Total Sets
+                    </span>
+
+                    <strong id="progressTotalSets">0</strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Graph Metric Selection -->
+
+            <div class="progress-metric-row">
+
+                <button id="weightMetricButton"
+                        onclick="selectProgressMetric('weight')">
+                    Weight
+                </button>
+
+                <button id="repsMetricButton"
+                        onclick="selectProgressMetric('reps')">
+                    Reps
+                </button>
+
+                <button id="volumeMetricButton"
+                        onclick="selectProgressMetric('volume')">
+                    Volume
+                </button>
+
+            </div>
+
+
+            <!-- Progress Graph -->
+
+            <div class="progress-chart-container">
+
+                <p id="progressChartTitle"></p>
+
+                <div class="chart-wrapper">
+
+                    <canvas id="progressChart"></canvas>
+
+                </div>
+
+                <p id="progressEmptyMessage"
+                   class="empty-message">
+                </p>
+
+            </div>
+
+            <p id="progressMetricExplanation"
+               class="metric-explanation">
+            </p>
+
+
+            <!-- Recent Exercise Sessions -->
+
+            <h3>Recent Performance</h3>
+
+            <div id="progressRecentSessions"></div>
+
+        </div>
+
+
+        <!-- Manage Exercises -->
 
         <div id="manageExercisesPage" style="display: none;">
 
@@ -329,7 +426,17 @@
     </div>
 
 
+    <!-- Supabase -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+    <!-- Chart.js -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+
+    <!-- Main Application -->
 
     <script src="script.js"></script>
 

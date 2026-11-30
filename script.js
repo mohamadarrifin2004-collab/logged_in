@@ -7,6 +7,8 @@ const supabaseClient = supabase.createClient(
 );
 
 
+/* APPLICATION STATE */
+
 let currentUser = null;
 let sets = [];
 
@@ -21,6 +23,9 @@ let isPasswordRecovery = false;
 let isSavingSet = false;
 
 let currentPage = "logger";
+
+let progressMetric = "weight";
+let progressChart = null;
 
 let exerciseLists = {
     Upper: [],
@@ -107,6 +112,10 @@ async function initializeApp(user) {
 
 async function signOut() {
 
+    if (isSavingSet) {
+        return;
+    }
+
     const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
@@ -140,6 +149,23 @@ function resetAppState() {
 
     isPasswordRecovery = false;
 
+    progressMetric = "weight";
+
+    destroyProgressChart();
+
+    document.getElementById("progressExercise").innerHTML = "";
+    document.getElementById("progressRecentSessions").innerHTML = "";
+
+    document.getElementById("progressMaxWeight").textContent = "—";
+    document.getElementById("progressSessions").textContent = "0";
+    document.getElementById("progressTotalSets").textContent = "0";
+
+    document.getElementById("progressChartTitle").textContent = "";
+    document.getElementById("progressEmptyMessage").textContent = "";
+    document.getElementById("progressMetricExplanation").textContent = "";
+
+    document.getElementById("progressPeriod").value = "all";
+
     cancelEdit();
 
     document.getElementById("exercise").innerHTML = "";
@@ -148,6 +174,8 @@ function resetAppState() {
     renderTodayWorkout();
     renderSets();
     renderExerciseList();
+
+    showPage("logger");
 }
 
 
@@ -157,7 +185,7 @@ async function checkSession() {
 
     const isResetLink = urlParams.get("reset") === "true";
 
-    if (isResetLink === true) {
+    if (isResetLink) {
 
         isPasswordRecovery = true;
 
@@ -184,7 +212,7 @@ async function checkSession() {
         return;
     }
 
-    if (isPasswordRecovery === true) {
+    if (isPasswordRecovery) {
 
         document.getElementById("authPage").style.display = "none";
         document.getElementById("resetPasswordPage").style.display = "block";
@@ -226,13 +254,10 @@ async function updatePassword() {
 
     const newPassword = document.getElementById("newPassword").value;
 
-    if (newPassword === "") {
-        alert("Please enter a new password");
-        return;
-    }
-
     if (newPassword.length < 6) {
+
         alert("Password should be at least 6 characters");
+
         return;
     }
 
@@ -276,14 +301,18 @@ function showPage(page) {
 
     currentPage = page;
 
-    document.getElementById("loggerPage").style.display =
-        page === "logger" ? "block" : "none";
+    const pages = {
+        logger: "loggerPage",
+        history: "historyPage",
+        progress: "progressPage",
+        manage: "manageExercisesPage"
+    };
 
-    document.getElementById("historyPage").style.display =
-        page === "history" ? "block" : "none";
+    Object.keys(pages).forEach(function(key) {
 
-    document.getElementById("manageExercisesPage").style.display =
-        page === "manage" ? "block" : "none";
+        document.getElementById(pages[key]).style.display =
+            key === page ? "block" : "none";
+    });
 
     highlightPageNavigation();
 }
@@ -309,6 +338,18 @@ function showHistoryPage() {
 }
 
 
+function showProgressPage() {
+
+    showPage("progress");
+
+    renderProgressExerciseDropdown();
+
+    renderProgress();
+
+    window.scrollTo(0, 0);
+}
+
+
 function showManageExercisesPage() {
 
     showPage("manage");
@@ -322,25 +363,24 @@ function showManageExercisesPage() {
 function highlightPageNavigation() {
 
     const buttons = {
-        logger: document.getElementById("loggerNavButton"),
-        history: document.getElementById("historyNavButton"),
-        manage: document.getElementById("manageNavButton")
+        logger: "loggerNavButton",
+        history: "historyNavButton",
+        progress: "progressNavButton",
+        manage: "manageNavButton"
     };
 
     Object.keys(buttons).forEach(function(page) {
 
+        const button = document.getElementById(buttons[page]);
+
         const isSelected = page === currentPage;
 
-        buttons[page].classList.toggle(
-            "active-page",
-            isSelected
-        );
+        button.classList.toggle("active-page", isSelected);
 
-        buttons[page].setAttribute(
+        button.setAttribute(
             "aria-pressed",
             String(isSelected)
         );
-
     });
 }
 
@@ -369,10 +409,8 @@ function setDefaultDate() {
 
     const dateInput = document.getElementById("workoutDate");
 
-    const today = getTodayDate();
-
-    dateInput.value = today;
-    dateInput.max = today;
+    dateInput.value = getTodayDate();
+    dateInput.max = getTodayDate();
 }
 
 
@@ -384,6 +422,18 @@ function formatDate(dateString) {
         day: "numeric",
         month: "long",
         year: "numeric"
+    });
+}
+
+
+function formatShortDate(dateString) {
+
+    const date = new Date(dateString + "T12:00:00");
+
+    return date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "2-digit"
     });
 }
 
@@ -424,28 +474,25 @@ function setBodyweightMode(value) {
 
     const weightInput = document.getElementById("weight");
 
-    const bodyweightButton =
-        document.getElementById("bodyweightButton");
+    const button = document.getElementById("bodyweightButton");
 
     isBodyweight = value;
 
-    if (isBodyweight === true) {
+    if (isBodyweight) {
 
         weightInput.value = "";
         weightInput.disabled = true;
         weightInput.placeholder = "Bodyweight";
 
-        bodyweightButton.classList.add("active-button");
-
     } else {
 
         weightInput.disabled = false;
         weightInput.placeholder = "Weight kg";
-
-        bodyweightButton.classList.remove("active-button");
     }
 
-    bodyweightButton.setAttribute(
+    button.classList.toggle("active-button", isBodyweight);
+
+    button.setAttribute(
         "aria-pressed",
         String(isBodyweight)
     );
@@ -454,9 +501,7 @@ function setBodyweightMode(value) {
 
 function turnOffBodyweight() {
 
-    const weightInput = document.getElementById("weight");
-
-    if (weightInput.value !== "") {
+    if (document.getElementById("weight").value !== "") {
 
         setBodyweightMode(false);
     }
@@ -513,15 +558,15 @@ function selectCore() {
 function highlightSelectedCategory() {
 
     const buttons = {
-        Upper: document.getElementById("upperButton"),
-        Lower: document.getElementById("lowerButton"),
-        Arms: document.getElementById("armsButton"),
-        Core: document.getElementById("coreButton")
+        Upper: "upperButton",
+        Lower: "lowerButton",
+        Arms: "armsButton",
+        Core: "coreButton"
     };
 
     Object.keys(buttons).forEach(function(category) {
 
-        const button = buttons[category];
+        const button = document.getElementById(buttons[category]);
 
         const isSelected = category === selectedWorkoutType;
 
@@ -534,7 +579,6 @@ function highlightSelectedCategory() {
             "aria-pressed",
             String(isSelected)
         );
-
     });
 }
 
@@ -542,15 +586,15 @@ function highlightSelectedCategory() {
 function highlightManageCategory() {
 
     const buttons = {
-        Upper: document.getElementById("manageUpperButton"),
-        Lower: document.getElementById("manageLowerButton"),
-        Arms: document.getElementById("manageArmsButton"),
-        Core: document.getElementById("manageCoreButton")
+        Upper: "manageUpperButton",
+        Lower: "manageLowerButton",
+        Arms: "manageArmsButton",
+        Core: "manageCoreButton"
     };
 
     Object.keys(buttons).forEach(function(category) {
 
-        const button = buttons[category];
+        const button = document.getElementById(buttons[category]);
 
         const isSelected = category === manageSelectedWorkoutType;
 
@@ -563,7 +607,6 @@ function highlightManageCategory() {
             "aria-pressed",
             String(isSelected)
         );
-
     });
 }
 
@@ -574,12 +617,11 @@ function renderExerciseDropdown() {
 
     highlightSelectedCategory();
 
-    const exerciseDropdown =
-        document.getElementById("exercise");
+    const dropdown = document.getElementById("exercise");
 
-    const previousSelection = exerciseDropdown.value;
+    const previousSelection = dropdown.value;
 
-    exerciseDropdown.innerHTML = "";
+    dropdown.innerHTML = "";
 
     if (selectedWorkoutType === "") {
 
@@ -592,13 +634,11 @@ function renderExerciseDropdown() {
         ...(exerciseLists[selectedWorkoutType] || [])
     ];
 
-
-    // Preserve historical workout editing after
-    // an exercise has been removed or reclassified.
-
     const editingSet = sets.find(
         set => set.id === editingSetId
     );
+
+    // Keep historical exercises available when editing.
 
     if (
         editingSet &&
@@ -608,7 +648,6 @@ function renderExerciseDropdown() {
         exercises.push(editingSet.exercise);
     }
 
-
     exercises.forEach(function(exercise) {
 
         const option = document.createElement("option");
@@ -616,22 +655,19 @@ function renderExerciseDropdown() {
         option.value = exercise;
         option.textContent = exercise;
 
-        exerciseDropdown.appendChild(option);
+        dropdown.appendChild(option);
     });
-
-
-    // Preserve the selected exercise when possible.
 
     if (exercises.includes(previousSelection)) {
 
-        exerciseDropdown.value = previousSelection;
+        dropdown.value = previousSelection;
     }
 
     renderPreviousWorkouts();
 }
 
 
-/* SUPABASE WORKOUT SETS */
+/* LOAD WORKOUT DATA */
 
 async function loadWorkoutSets() {
 
@@ -647,9 +683,7 @@ async function loadWorkoutSets() {
 
     let start = 0;
 
-    // Retrieve all workout records in batches.
-    // This prevents older records being hidden
-    // by Supabase's usual per-request row limit.
+    // Retrieve all records in batches.
 
     while (true) {
 
@@ -665,6 +699,10 @@ async function loadWorkoutSets() {
 
             alert(error.message);
 
+            return;
+        }
+
+        if (currentUser?.id !== userId) {
             return;
         }
 
@@ -694,18 +732,23 @@ async function loadWorkoutSets() {
     });
 
     renderTodayWorkout();
-
     renderSets();
-
     renderPreviousWorkouts();
+
+    if (currentPage === "progress") {
+
+        renderProgressExerciseDropdown();
+
+        renderProgress();
+    }
 }
 
 
-/* ADD OR UPDATE WORKOUT SET */
+/* ADD OR UPDATE SET */
 
 async function addSet() {
 
-    if (isSavingSet === true) {
+    if (isSavingSet) {
         return;
     }
 
@@ -716,26 +759,17 @@ async function addSet() {
         return;
     }
 
-    const exercise =
-        document.getElementById("exercise").value;
+    const exercise = document.getElementById("exercise").value;
 
-    const workoutDate =
-        document.getElementById("workoutDate").value;
+    const workoutDate = document.getElementById("workoutDate").value;
 
-    const weightInput =
-        document.getElementById("weight").value;
+    const weightInput = document.getElementById("weight").value;
 
-    const repsInput =
-        document.getElementById("reps").value;
+    const repsInput = document.getElementById("reps").value;
 
     const reps = Number(repsInput);
 
-    const weight = isBodyweight === true
-        ? "BW"
-        : weightInput;
-
-
-    /* Input validation */
+    const weight = isBodyweight ? "BW" : weightInput;
 
     if (
         selectedWorkoutType === "" ||
@@ -748,26 +782,22 @@ async function addSet() {
         return;
     }
 
-    if (
-        isBodyweight === false &&
-        weightInput === ""
-    ) {
+    if (!isBodyweight && weightInput === "") {
+
         alert("Please enter a weight or select BW");
 
         return;
     }
 
-    if (
-        !Number.isInteger(reps) ||
-        reps <= 0
-    ) {
+    if (!Number.isInteger(reps) || reps <= 0) {
+
         alert("Reps must be a positive whole number");
 
         return;
     }
 
     if (
-        isBodyweight === false &&
+        !isBodyweight &&
         (
             !Number.isFinite(Number(weightInput)) ||
             Number(weightInput) < 0
@@ -785,7 +815,6 @@ async function addSet() {
         return;
     }
 
-
     const workoutData = {
         workout_date: workoutDate,
         workout_type: selectedWorkoutType,
@@ -794,41 +823,35 @@ async function addSet() {
         reps: reps
     };
 
-    const setButton =
-        document.getElementById("setButton");
-
+    const userId = currentUser.id;
     const wasEditing = editingSetId !== null;
-
     const savedId = editingSetId;
+
+    const button = document.getElementById("setButton");
 
     isSavingSet = true;
 
-    setButton.disabled = true;
-
+    button.disabled = true;
 
     try {
 
         let result;
 
-        if (wasEditing === false) {
-
-            // Insert a new workout record.
+        if (!wasEditing) {
 
             result = await supabaseClient
                 .from("workout_sets")
                 .insert({
-                    user_id: currentUser.id,
+                    user_id: userId,
                     ...workoutData
                 });
 
         } else {
 
-            // Update an existing workout record.
-
             result = await supabaseClient
                 .from("workout_sets")
                 .update(workoutData)
-                .eq("user_id", currentUser.id)
+                .eq("user_id", userId)
                 .eq("id", savedId);
         }
 
@@ -839,11 +862,15 @@ async function addSet() {
             return;
         }
 
+        if (currentUser?.id !== userId) {
+            return;
+        }
+
         editingSetId = null;
 
         updateEditButtons();
 
-        if (isBodyweight === false) {
+        if (!isBodyweight) {
 
             document.getElementById("weight").value = "";
         }
@@ -852,7 +879,7 @@ async function addSet() {
 
         await loadWorkoutSets();
 
-        if (wasEditing === true) {
+        if (wasEditing) {
 
             renderExerciseDropdown();
         }
@@ -865,22 +892,20 @@ async function addSet() {
 
         isSavingSet = false;
 
-        setButton.disabled = false;
+        button.disabled = false;
     }
 }
 
 
-/* DELETE WORKOUT SET */
+/* DELETE SET */
 
 async function deleteSet(id) {
 
-    if (currentUser === null) {
+    if (currentUser === null || isSavingSet) {
         return;
     }
 
-    const confirmDelete = confirm("Delete this set?");
-
-    if (confirmDelete === false) {
+    if (!confirm("Delete this set?")) {
         return;
     }
 
@@ -906,16 +931,19 @@ async function deleteSet(id) {
 }
 
 
-/* EDIT WORKOUT SET */
+/* EDIT SET */
 
 function editSet(id) {
 
-    const setToEdit = sets.find(function(set) {
+    if (isSavingSet) {
+        return;
+    }
 
-        return set.id === id;
-    });
+    const setToEdit = sets.find(
+        set => set.id === id
+    );
 
-    if (setToEdit === undefined) {
+    if (!setToEdit) {
 
         alert("Set not found");
 
@@ -961,10 +989,13 @@ function editSet(id) {
 
 function cancelEdit() {
 
+    if (isSavingSet) {
+        return;
+    }
+
     editingSetId = null;
 
     document.getElementById("weight").value = "";
-
     document.getElementById("reps").value = "";
 
     setBodyweightMode(false);
@@ -987,7 +1018,7 @@ function updateEditButtons() {
 }
 
 
-/* SUPABASE EXERCISE LISTS */
+/* LOAD EXERCISE LISTS */
 
 async function loadExerciseLists(createDefaults = true) {
 
@@ -995,16 +1026,22 @@ async function loadExerciseLists(createDefaults = true) {
         return;
     }
 
+    const userId = currentUser.id;
+
     const { data, error } = await supabaseClient
         .from("exercise_lists")
         .select("*")
-        .eq("user_id", currentUser.id)
+        .eq("user_id", userId)
         .order("created_at", { ascending: true });
 
     if (error) {
 
         alert(error.message);
 
+        return;
+    }
+
+    if (currentUser?.id !== userId) {
         return;
     }
 
@@ -1025,15 +1062,11 @@ async function loadExerciseLists(createDefaults = true) {
         }
     });
 
-
-    // Create default exercises only when the account
-    // has no exercise records at all.
-
-    if (data.length === 0 && createDefaults === true) {
+    if (data.length === 0 && createDefaults) {
 
         const createdDefaults = await createDefaultExercises();
 
-        if (createdDefaults === true) {
+        if (createdDefaults) {
 
             await loadExerciseLists(false);
         }
@@ -1044,6 +1077,13 @@ async function loadExerciseLists(createDefaults = true) {
     renderExerciseDropdown();
 
     renderExerciseList();
+
+    if (currentPage === "progress") {
+
+        renderProgressExerciseDropdown();
+
+        renderProgress();
+    }
 }
 
 
@@ -1053,43 +1093,48 @@ async function createDefaultExercises() {
         return false;
     }
 
-    const defaultExercises = [
+    const defaults = {
 
-        // Upper
+        Upper: [
+            "Pullups",
+            "Bench Press",
+            "Lateral Raises",
+            "Shoulder Press",
+            "Pullovers"
+        ],
 
-        { workout_type: "Upper", exercise_name: "Pullups" },
-        { workout_type: "Upper", exercise_name: "Bench Press" },
-        { workout_type: "Upper", exercise_name: "Lateral Raises" },
-        { workout_type: "Upper", exercise_name: "Shoulder Press" },
-        { workout_type: "Upper", exercise_name: "Pullovers" },
+        Lower: [
+            "Squats",
+            "Leg Extension",
+            "Leg Curls",
+            "Calf Raises"
+        ],
 
-        // Lower
+        Arms: [
+            "Curls"
+        ],
 
-        { workout_type: "Lower", exercise_name: "Squats" },
-        { workout_type: "Lower", exercise_name: "Leg Extension" },
-        { workout_type: "Lower", exercise_name: "Leg Curls" },
-        { workout_type: "Lower", exercise_name: "Calf Raises" },
+        Core: [
+            "Plank",
+            "Sit Ups",
+            "Leg Raises",
+            "Russian Twists",
+            "Cable Crunches"
+        ]
+    };
 
-        // Arms
+    const rows = [];
 
-        { workout_type: "Arms", exercise_name: "Curls" },
+    Object.keys(defaults).forEach(function(category) {
 
-        // Core
+        defaults[category].forEach(function(exercise) {
 
-        { workout_type: "Core", exercise_name: "Plank" },
-        { workout_type: "Core", exercise_name: "Sit Ups" },
-        { workout_type: "Core", exercise_name: "Leg Raises" },
-        { workout_type: "Core", exercise_name: "Russian Twists" },
-        { workout_type: "Core", exercise_name: "Cable Crunches" }
-    ];
-
-    const rows = defaultExercises.map(function(exercise) {
-
-        return {
-            user_id: currentUser.id,
-            workout_type: exercise.workout_type,
-            exercise_name: exercise.exercise_name
-        };
+            rows.push({
+                user_id: currentUser.id,
+                workout_type: category,
+                exercise_name: exercise
+            });
+        });
     });
 
     const { error } = await supabaseClient
@@ -1114,7 +1159,7 @@ function selectManageWorkoutType(workoutType) {
     manageSelectedWorkoutType = workoutType;
 
     document.getElementById("manageExerciseTypeDisplay").textContent =
-        `Selected: ${manageSelectedWorkoutType}`;
+        `Selected: ${workoutType}`;
 
     renderExerciseList();
 }
@@ -1122,10 +1167,9 @@ function selectManageWorkoutType(workoutType) {
 
 async function addCustomExercise() {
 
-    const customExerciseInput =
-        document.getElementById("customExercise");
+    const input = document.getElementById("customExercise");
 
-    const newExercise = customExerciseInput.value.trim();
+    const newExercise = input.value.trim();
 
     if (currentUser === null) {
 
@@ -1147,11 +1191,10 @@ async function addCustomExercise() {
 
     const alreadyExists = exercises.some(function(exercise) {
 
-        return exercise.toLowerCase() ===
-            newExercise.toLowerCase();
+        return exercise.toLowerCase() === newExercise.toLowerCase();
     });
 
-    if (alreadyExists === true) {
+    if (alreadyExists) {
 
         alert("This exercise already exists");
 
@@ -1173,7 +1216,7 @@ async function addCustomExercise() {
         return;
     }
 
-    customExerciseInput.value = "";
+    input.value = "";
 
     await loadExerciseLists(false);
 
@@ -1200,39 +1243,36 @@ function renderExerciseList() {
 
     if (exercises.length === 0) {
 
-        const emptyMessage = document.createElement("li");
+        const message = document.createElement("li");
 
-        emptyMessage.className = "empty-message";
+        message.className = "empty-message";
+        message.textContent = "No exercises found.";
 
-        emptyMessage.textContent = "No exercises found.";
-
-        list.appendChild(emptyMessage);
+        list.appendChild(message);
 
         return;
     }
-
 
     exercises.forEach(function(exercise) {
 
         const item = document.createElement("li");
 
-        const exerciseName = document.createElement("span");
+        const name = document.createElement("span");
 
-        exerciseName.textContent = exercise;
+        name.textContent = exercise;
 
-        item.appendChild(exerciseName);
+        const button = document.createElement("button");
 
+        button.textContent = "Delete";
 
-        const deleteButton = document.createElement("button");
-
-        deleteButton.textContent = "Delete";
-
-        deleteButton.onclick = function() {
+        button.onclick = function() {
 
             deleteCustomExercise(exercise);
         };
 
-        item.appendChild(deleteButton);
+        item.appendChild(name);
+
+        item.appendChild(button);
 
         list.appendChild(item);
     });
@@ -1245,12 +1285,7 @@ async function deleteCustomExercise(exerciseName) {
         return;
     }
 
-    const confirmDelete = confirm(
-        `Delete ${exerciseName} from your exercise list? ` +
-        `Your workout history will be retained by the app.`
-    );
-
-    if (confirmDelete === false) {
+    if (!confirm(`Delete ${exerciseName} from your exercise list?`)) {
         return;
     }
 
@@ -1278,35 +1313,22 @@ async function deleteCustomExercise(exerciseName) {
 
 function renderPreviousWorkouts() {
 
-    const selectedExercise =
-        document.getElementById("exercise").value;
+    const exercise = document.getElementById("exercise").value;
 
-    const selectedDate =
-        document.getElementById("workoutDate").value;
+    const date = document.getElementById("workoutDate").value;
 
-    const display =
-        document.getElementById("previousWorkout");
+    const display = document.getElementById("previousWorkout");
 
-    if (
-        selectedExercise === "" ||
-        selectedDate === ""
-    ) {
+    if (exercise === "" || date === "") {
+
         display.textContent = "";
 
         return;
     }
 
-
-    // Match by exercise name rather than category.
-    // This allows historical Upper arm exercises
-    // to remain visible after moving to Arms.
-
     const previousSets = sets.filter(function(set) {
 
-        return (
-            set.exercise === selectedExercise &&
-            set.date < selectedDate
-        );
+        return set.exercise === exercise && set.date < date;
     });
 
     if (previousSets.length === 0) {
@@ -1316,34 +1338,19 @@ function renderPreviousWorkouts() {
         return;
     }
 
-    previousSets.sort(function(a, b) {
-
-        return b.date.localeCompare(a.date);
-    });
+    previousSets.sort(
+        (a, b) => b.date.localeCompare(a.date)
+    );
 
     const previousDate = previousSets[0].date;
 
-    const setsFromPreviousDate = previousSets.filter(
-        function(set) {
-
-            return set.date === previousDate;
-        }
-    );
-
-    const setTexts = setsFromPreviousDate.map(
-        function(set) {
-
-            return formatWeightAndReps(
-                set.weight,
-                set.reps
-            );
-        }
-    );
+    const setTexts = previousSets
+        .filter(set => set.date === previousDate)
+        .map(set => formatWeightAndReps(set.weight, set.reps));
 
     display.textContent =
-        `Last ${selectedExercise} on ` +
-        `${formatDate(previousDate)}: ` +
-        `${setTexts.join(", ")}`;
+        `Last ${exercise} on ${formatDate(previousDate)}: ` +
+        setTexts.join(", ");
 }
 
 
@@ -1355,18 +1362,14 @@ function createSetChip(set) {
 
     chip.className = "set-chip";
 
+    const text = document.createElement("span");
 
-    const setText = document.createElement("span");
-
-    setText.textContent = formatWeightAndReps(
+    text.textContent = formatWeightAndReps(
         set.weight,
         set.reps
     );
 
-    chip.appendChild(setText);
-
-
-    /* Edit button */
+    chip.appendChild(text);
 
     const editButton = document.createElement("button");
 
@@ -1385,9 +1388,6 @@ function createSetChip(set) {
     };
 
     chip.appendChild(editButton);
-
-
-    /* Delete button */
 
     const deleteButton = document.createElement("button");
 
@@ -1411,7 +1411,7 @@ function createSetChip(set) {
 }
 
 
-/* GROUP WORKOUTS BY EXERCISE */
+/* GROUP SETS BY EXERCISE */
 
 function groupSetsByExercise(workoutSets) {
 
@@ -1419,15 +1419,14 @@ function groupSetsByExercise(workoutSets) {
 
     workoutSets.forEach(function(set) {
 
-        const exerciseKey =
-            `${set.workoutType} - ${set.exercise}`;
+        const key = `${set.workoutType} - ${set.exercise}`;
 
-        if (!grouped.has(exerciseKey)) {
+        if (!grouped.has(key)) {
 
-            grouped.set(exerciseKey, []);
+            grouped.set(key, []);
         }
 
-        grouped.get(exerciseKey).push(set);
+        grouped.get(key).push(set);
     });
 
     return grouped;
@@ -1450,7 +1449,6 @@ function appendExerciseGroups(list, workoutSets) {
 
         item.appendChild(label);
 
-
         exerciseSets.forEach(function(set) {
 
             item.appendChild(createSetChip(set));
@@ -1461,111 +1459,63 @@ function appendExerciseGroups(list, workoutSets) {
 }
 
 
-/* TODAY'S OR SELECTED DAY'S WORKOUT */
+/* TODAY'S WORKOUT */
 
 function renderTodayWorkout() {
 
-    const selectedDate =
-        document.getElementById("workoutDate").value;
+    const date = document.getElementById("workoutDate").value;
 
-    const heading =
-        document.getElementById("sessionHeading");
+    const heading = document.getElementById("sessionHeading");
 
-    const dateDisplay =
-        document.getElementById("sessionDate");
+    const dateDisplay = document.getElementById("sessionDate");
 
-    const list =
-        document.getElementById("todaySetList");
+    const list = document.getElementById("todaySetList");
 
     list.innerHTML = "";
 
+    heading.textContent = date === getTodayDate()
+        ? "Today's Workout"
+        : "Selected Day's Workout";
 
-    if (selectedDate === "") {
+    dateDisplay.textContent = date
+        ? formatDate(date)
+        : "Select a workout date";
 
-        heading.textContent = "Selected Day's Workout";
-
-        dateDisplay.textContent = "Select a workout date";
-
-        document.getElementById("exerciseCount").textContent = "0";
-
-        document.getElementById("setCount").textContent = "0";
-
-        document.getElementById("totalReps").textContent = "0";
-
-        return;
-    }
-
-
-    // Update the section heading based on the selected date.
-
-    if (selectedDate === getTodayDate()) {
-
-        heading.textContent = "Today's Workout";
-
-    } else {
-
-        heading.textContent = "Selected Day's Workout";
-    }
-
-    dateDisplay.textContent = formatDate(selectedDate);
-
-
-    // Retrieve all workouts for the selected date.
-
-    const todaySets = sets.filter(function(set) {
-
-        return set.date === selectedDate;
-    });
-
-
-    /* Calculate workout summary */
-
-    const uniqueExercises = new Set(
-        todaySets.map(function(set) {
-
-            return set.exercise;
-        })
+    const todaySets = sets.filter(
+        set => set.date === date
     );
 
-    const exerciseCount = uniqueExercises.size;
-
-    const setCount = todaySets.length;
+    const exerciseCount = new Set(
+        todaySets.map(set => set.exercise)
+    ).size;
 
     const totalReps = todaySets.reduce(
-        function(total, set) {
-
-            return total + (Number(set.reps) || 0);
-
-        }, 0
+        (total, set) => total + (Number(set.reps) || 0),
+        0
     );
-
-
-    /* Display workout summary */
 
     document.getElementById("exerciseCount").textContent =
         exerciseCount;
 
     document.getElementById("setCount").textContent =
-        setCount;
+        todaySets.length;
 
     document.getElementById("totalReps").textContent =
         totalReps;
 
-
     if (todaySets.length === 0) {
 
-        const emptyMessage = document.createElement("li");
+        const message = document.createElement("li");
 
-        emptyMessage.className = "empty-message";
+        message.className = "empty-message";
 
-        emptyMessage.textContent =
+        message.textContent =
             "No workouts logged for this date.";
 
-        list.appendChild(emptyMessage);
+        list.appendChild(message);
 
         return;
     }
-
 
     appendExerciseGroups(list, todaySets);
 }
@@ -1577,79 +1527,58 @@ function renderSets() {
 
     const list = document.getElementById("setList");
 
-    const sortButton = document.getElementById("sortButton");
-
     list.innerHTML = "";
 
-    sortButton.textContent =
+    document.getElementById("sortButton").textContent =
         sortOrder === "newest"
             ? "Newest First"
             : "Oldest First";
 
-
     if (sets.length === 0) {
 
-        const emptyMessage = document.createElement("li");
+        const message = document.createElement("li");
 
-        emptyMessage.className = "empty-message";
+        message.className = "empty-message";
 
-        emptyMessage.textContent =
-            "No workouts logged yet.";
+        message.textContent = "No workouts logged yet.";
 
-        list.appendChild(emptyMessage);
+        list.appendChild(message);
 
         return;
     }
-
-
-    // Copy and sort records without changing
-    // the original workout array.
 
     const displaySets = [...sets];
 
     displaySets.sort(function(a, b) {
 
-        if (sortOrder === "newest") {
-
-            return b.date.localeCompare(a.date);
-
-        } else {
-
-            return a.date.localeCompare(b.date);
-        }
+        return sortOrder === "newest"
+            ? b.date.localeCompare(a.date)
+            : a.date.localeCompare(b.date);
     });
 
-
-    /* Group workouts by date */
-
-    const groupedByDate = new Map();
+    const grouped = new Map();
 
     displaySets.forEach(function(set) {
 
-        if (!groupedByDate.has(set.date)) {
+        if (!grouped.has(set.date)) {
 
-            groupedByDate.set(set.date, []);
+            grouped.set(set.date, []);
         }
 
-        groupedByDate.get(set.date).push(set);
+        grouped.get(set.date).push(set);
     });
 
-
-    /* Display each date and its workouts */
-
-    groupedByDate.forEach(function(dateSets, date) {
+    grouped.forEach(function(dateSets, date) {
 
         const dateGroup = document.createElement("li");
 
         dateGroup.className = "history-date-group";
 
+        const heading = document.createElement("h3");
 
-        const dateHeading = document.createElement("h3");
+        heading.textContent = formatDate(date);
 
-        dateHeading.textContent = formatDate(date);
-
-        dateGroup.appendChild(dateHeading);
-
+        dateGroup.appendChild(heading);
 
         const dateList = document.createElement("ul");
 
@@ -1661,6 +1590,613 @@ function renderSets() {
 
         list.appendChild(dateGroup);
     });
+}
+
+
+/* ========================================= */
+/* EXERCISE PROGRESS TRACKING                */
+/* ========================================= */
+
+
+/* Populate Progress Exercise Dropdown */
+
+function renderProgressExerciseDropdown() {
+
+    const dropdown = document.getElementById("progressExercise");
+
+    const previousSelection = dropdown.value;
+
+    const currentExercise =
+        document.getElementById("exercise").value;
+
+    // Include historical exercises even if they
+    // are no longer in the current exercise list.
+
+    const exerciseNames = new Set();
+
+    Object.values(exerciseLists).forEach(function(list) {
+
+        list.forEach(function(exercise) {
+
+            exerciseNames.add(exercise);
+        });
+    });
+
+    sets.forEach(function(set) {
+
+        exerciseNames.add(set.exercise);
+    });
+
+    const sortedExercises = [...exerciseNames].sort(
+        (a, b) => a.localeCompare(b)
+    );
+
+    dropdown.innerHTML = "";
+
+    sortedExercises.forEach(function(exercise) {
+
+        const option = document.createElement("option");
+
+        option.value = exercise;
+
+        option.textContent = exercise;
+
+        dropdown.appendChild(option);
+    });
+
+    if (sortedExercises.includes(previousSelection)) {
+
+        dropdown.value = previousSelection;
+
+    } else if (sortedExercises.includes(currentExercise)) {
+
+        dropdown.value = currentExercise;
+    }
+}
+
+
+/* Select Graph Metric */
+
+function selectProgressMetric(metric) {
+
+    if (!["weight", "reps", "volume"].includes(metric)) {
+        return;
+    }
+
+    progressMetric = metric;
+
+    renderProgress();
+}
+
+
+function highlightProgressMetric() {
+
+    const buttons = {
+        weight: "weightMetricButton",
+        reps: "repsMetricButton",
+        volume: "volumeMetricButton"
+    };
+
+    Object.keys(buttons).forEach(function(metric) {
+
+        const button = document.getElementById(buttons[metric]);
+
+        const isSelected = metric === progressMetric;
+
+        button.classList.toggle(
+            "active-metric",
+            isSelected
+        );
+
+        button.setAttribute(
+            "aria-pressed",
+            String(isSelected)
+        );
+    });
+}
+
+
+/* Filter Records by Time Period */
+
+function getProgressSets() {
+
+    const exercise =
+        document.getElementById("progressExercise").value;
+
+    const period =
+        document.getElementById("progressPeriod").value;
+
+    let exerciseSets = sets.filter(function(set) {
+
+        return set.exercise === exercise;
+    });
+
+    if (period !== "all") {
+
+        const cutoff = new Date();
+
+        cutoff.setHours(0, 0, 0, 0);
+
+        cutoff.setDate(
+            cutoff.getDate() - Number(period) + 1
+        );
+
+        const year = cutoff.getFullYear();
+
+        const month = String(
+            cutoff.getMonth() + 1
+        ).padStart(2, "0");
+
+        const day = String(
+            cutoff.getDate()
+        ).padStart(2, "0");
+
+        const cutoffDate = `${year}-${month}-${day}`;
+
+        exerciseSets = exerciseSets.filter(function(set) {
+
+            return set.date >= cutoffDate;
+        });
+    }
+
+    return exerciseSets;
+}
+
+
+/* Convert Recorded Weight to Numeric Weight */
+
+function getNumericWeight(weight) {
+
+    // Bodyweight and missing values must not
+    // be treated as zero kilograms.
+
+    if (
+        weight === null ||
+        weight === undefined ||
+        String(weight).trim() === "" ||
+        String(weight).toUpperCase() === "BW"
+    ) {
+        return null;
+    }
+
+    const numericWeight = Number(weight);
+
+    if (
+        !Number.isFinite(numericWeight) ||
+        numericWeight < 0
+    ) {
+        return null;
+    }
+
+    return numericWeight;
+}
+
+
+/* Group Exercise Records by Training Date */
+
+function getProgressSessions(exerciseSets) {
+
+    const grouped = new Map();
+
+    exerciseSets.forEach(function(set) {
+
+        if (!grouped.has(set.date)) {
+
+            grouped.set(set.date, []);
+        }
+
+        grouped.get(set.date).push(set);
+    });
+
+    const sessions = [];
+
+    grouped.forEach(function(daySets, date) {
+
+        const numericWeights = daySets
+            .map(set => getNumericWeight(set.weight))
+            .filter(weight => weight !== null);
+
+        const maxWeight = numericWeights.length > 0
+            ? Math.max(...numericWeights)
+            : null;
+
+        const validReps = daySets
+            .map(set => Number(set.reps))
+            .filter(reps => Number.isFinite(reps) && reps > 0);
+
+        const maxReps = validReps.length > 0
+            ? Math.max(...validReps)
+            : null;
+
+        let totalVolume = 0;
+
+        let weightedSetCount = 0;
+
+        daySets.forEach(function(set) {
+
+            const weight = getNumericWeight(set.weight);
+
+            const reps = Number(set.reps);
+
+            if (
+                weight !== null &&
+                Number.isFinite(reps) &&
+                reps > 0
+            ) {
+
+                totalVolume += weight * reps;
+
+                weightedSetCount++;
+            }
+        });
+
+        sessions.push({
+
+            date: date,
+
+            maxWeight: maxWeight,
+
+            maxReps: maxReps,
+
+            volume: weightedSetCount > 0
+                ? Number(totalVolume.toFixed(2))
+                : null,
+
+            sets: daySets
+        });
+    });
+
+    sessions.sort(function(a, b) {
+
+        return a.date.localeCompare(b.date);
+    });
+
+    return sessions;
+}
+
+
+/* Update Progress Statistics */
+
+function renderProgressStatistics(exerciseSets, sessions) {
+
+    const numericWeights = exerciseSets
+        .map(set => getNumericWeight(set.weight))
+        .filter(weight => weight !== null);
+
+    const maxWeight = numericWeights.length > 0
+        ? Math.max(...numericWeights)
+        : null;
+
+    document.getElementById("progressMaxWeight").textContent =
+        maxWeight !== null ? `${maxWeight} kg` : "—";
+
+    document.getElementById("progressSessions").textContent =
+        sessions.length;
+
+    document.getElementById("progressTotalSets").textContent =
+        exerciseSets.length;
+}
+
+
+/* Destroy Existing Chart */
+
+function destroyProgressChart() {
+
+    if (progressChart !== null) {
+
+        progressChart.destroy();
+
+        progressChart = null;
+    }
+}
+
+
+/* Render Progress Graph */
+
+function renderProgressChart(sessions) {
+
+    destroyProgressChart();
+
+    const canvas = document.getElementById("progressChart");
+
+    const title = document.getElementById("progressChartTitle");
+
+    const emptyMessage =
+        document.getElementById("progressEmptyMessage");
+
+    const explanation =
+        document.getElementById("progressMetricExplanation");
+
+    let label;
+    let values;
+    let unit;
+
+    if (progressMetric === "weight") {
+
+        label = "Heaviest Weight per Training Day";
+
+        values = sessions.map(
+            session => session.maxWeight
+        );
+
+        unit = "kg";
+
+        explanation.textContent =
+            "The heaviest recorded external weight on each training day. " +
+            "Bodyweight-only days have no weight value.";
+
+    } else if (progressMetric === "reps") {
+
+        label = "Highest Reps in a Set";
+
+        values = sessions.map(
+            session => session.maxReps
+        );
+
+        unit = "reps";
+
+        explanation.textContent =
+            "The highest repetitions completed in a single set each day. " +
+            "This may include sets performed at different weights.";
+
+    } else {
+
+        label = "Weighted Training Volume";
+
+        values = sessions.map(
+            session => session.volume
+        );
+
+        unit = "kg × reps";
+
+        explanation.textContent =
+            "Sum of recorded weight multiplied by repetitions " +
+            "for all weighted sets that day. Bodyweight sets are excluded.";
+    }
+
+    title.textContent = label;
+
+    if (
+        sessions.length === 0 ||
+        values.every(value => value === null)
+    ) {
+
+        canvas.style.display = "none";
+
+        emptyMessage.textContent = sessions.length === 0
+            ? "No workouts recorded for this exercise and time period."
+            : "No applicable records for this metric. Try another metric.";
+
+        return;
+    }
+
+    if (typeof Chart === "undefined") {
+
+        canvas.style.display = "none";
+
+        emptyMessage.textContent =
+            "The graph library could not be loaded. Recent records are still available.";
+
+        return;
+    }
+
+    canvas.style.display = "block";
+
+    emptyMessage.textContent = "";
+
+    const labels = sessions.map(
+        session => formatShortDate(session.date)
+    );
+
+    progressChart = new Chart(canvas, {
+
+        type: "line",
+
+        data: {
+
+            labels: labels,
+
+            datasets: [
+
+                {
+                    label: label,
+
+                    data: values,
+
+                    borderColor: "#222222",
+
+                    backgroundColor: "rgba(34, 34, 34, 0.08)",
+
+                    pointBackgroundColor: "#222222",
+
+                    pointBorderColor: "#222222",
+
+                    pointRadius: 4,
+
+                    pointHoverRadius: 6,
+
+                    borderWidth: 2,
+
+                    tension: 0,
+
+                    fill: false,
+
+                    spanGaps: false
+                }
+            ]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: {
+
+                mode: "nearest",
+
+                intersect: false
+            },
+
+            plugins: {
+
+                legend: {
+
+                    display: false
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function(context) {
+
+                            return `${context.parsed.y} ${unit}`;
+                        }
+                    }
+                }
+            },
+
+            scales: {
+
+                x: {
+
+                    grid: {
+
+                        display: false
+                    },
+
+                    ticks: {
+
+                        maxTicksLimit: 7,
+
+                        maxRotation: 45,
+
+                        minRotation: 0
+                    }
+                },
+
+                y: {
+
+                    beginAtZero: true,
+
+                    title: {
+
+                        display: true,
+
+                        text: unit
+                    },
+
+                    grid: {
+
+                        color: "#e5e5e5"
+                    }
+                }
+            }
+        }
+    });
+}
+
+
+/* Recent Exercise Performance */
+
+function renderProgressRecentSessions(sessions) {
+
+    const container = document.getElementById(
+        "progressRecentSessions"
+    );
+
+    container.innerHTML = "";
+
+    if (sessions.length === 0) {
+
+        const message = document.createElement("p");
+
+        message.className = "empty-message";
+
+        message.textContent = "No previous records.";
+
+        container.appendChild(message);
+
+        return;
+    }
+
+    // Display the five most recent training days.
+
+    const recentSessions = [...sessions]
+        .reverse()
+        .slice(0, 5);
+
+    recentSessions.forEach(function(session) {
+
+        const row = document.createElement("div");
+
+        row.className = "progress-session-row";
+
+        const date = document.createElement("strong");
+
+        date.className = "progress-session-date";
+
+        date.textContent = formatDate(session.date);
+
+        row.appendChild(date);
+
+        const setList = document.createElement("div");
+
+        setList.className = "progress-session-sets";
+
+        session.sets.forEach(function(set) {
+
+            const chip = document.createElement("span");
+
+            chip.className = "progress-set-chip";
+
+            chip.textContent = formatWeightAndReps(
+                set.weight,
+                set.reps
+            );
+
+            setList.appendChild(chip);
+        });
+
+        row.appendChild(setList);
+
+        if (session.volume !== null) {
+
+            const volume = document.createElement("p");
+
+            volume.className = "progress-session-volume";
+
+            volume.textContent =
+                `Weighted volume: ${session.volume.toLocaleString()} kg × reps`;
+
+            row.appendChild(volume);
+        }
+
+        container.appendChild(row);
+    });
+}
+
+
+/* Main Progress Rendering Function */
+
+function renderProgress() {
+
+    highlightProgressMetric();
+
+    const exerciseSets = getProgressSets();
+
+    const sessions = getProgressSessions(exerciseSets);
+
+    renderProgressStatistics(
+        exerciseSets,
+        sessions
+    );
+
+    renderProgressChart(sessions);
+
+    renderProgressRecentSessions(sessions);
 }
 
 
@@ -1688,7 +2224,7 @@ supabaseClient.auth.onAuthStateChange(
 );
 
 
-/* START APP */
+/* START APPLICATION */
 
 setTimeout(function() {
 

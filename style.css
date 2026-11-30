@@ -16,7 +16,7 @@ h4 {
 }
 
 
-/* General form controls */
+/* General Controls */
 
 button,
 select,
@@ -42,14 +42,10 @@ select {
     min-width: 120px;
 }
 
-
-/* Date input */
-
 input[type="date"] {
     height: 38px;
     padding: 8px;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
@@ -57,7 +53,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 
-/* Login and reset password */
+/* Authentication */
 
 .auth-row {
     display: flex;
@@ -84,12 +80,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     margin-bottom: 16px;
 }
 
-
-/* Main page navigation */
-
 .page-nav {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     padding-bottom: 16px;
     margin-bottom: 20px;
@@ -97,8 +90,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .page-nav button {
-    flex: 1;
-    min-width: 120px;
+    width: 100%;
+    min-width: 0;
 }
 
 .page-nav button.active-page {
@@ -109,7 +102,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 
-/* Workout category buttons */
+/* Workout Categories */
 
 .workout-type-row {
     display: flex;
@@ -117,9 +110,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     gap: 8px;
     margin-bottom: 12px;
 }
-
-
-/* Selected workout category */
 
 .workout-type-row button.active-category {
     background-color: #222222;
@@ -129,7 +119,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 
-/* Workout input */
+/* Workout Input */
 
 .form-row {
     display: flex;
@@ -137,9 +127,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     gap: 8px;
     align-items: center;
 }
-
-
-/* Weight input and BW button */
 
 .weight-row {
     display: flex;
@@ -156,16 +143,13 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     min-width: 48px;
 }
 
-
-/* Active bodyweight button */
-
 .active-button {
     font-weight: bold;
     border: 2px solid black;
 }
 
 
-/* Quick reps buttons */
+/* Quick Reps */
 
 .quick-reps-row {
     display: flex;
@@ -188,7 +172,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 
-/* Previous workout reference */
+/* Previous Workout */
 
 #previousWorkout {
     margin-top: 16px;
@@ -198,7 +182,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 
-/* Today's or selected day's workout */
+/* Today's Workout */
 
 .session-section {
     margin-top: 24px;
@@ -219,11 +203,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 
-/* Workout summary */
+/* Workout Summary */
 
 .session-summary {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
     margin-bottom: 20px;
 }
@@ -234,13 +218,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     justify-content: center;
     align-items: center;
     gap: 8px;
-
     padding: 16px 8px;
-
     border: 1px solid #ddd;
     border-radius: 6px;
-
     background-color: #f8f8f8;
+    text-align: center;
 }
 
 .summary-label {
@@ -254,7 +236,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 
-/* Workout lists */
+/* Workout Lists */
 
 #todaySetList,
 #exerciseList {
@@ -271,15 +253,12 @@ li {
     line-height: 1.5;
 }
 
-
-/* Exercise labels */
-
 .exercise-label {
     font-weight: normal;
 }
 
 
-/* Workout set chips */
+/* Workout Set Chips */
 
 .set-chip {
     display: inline-block;
@@ -298,7 +277,7 @@ li {
 }
 
 
-/* View history button */
+/* View History */
 
 .view-history-button {
     width: 100%;
@@ -307,7 +286,7 @@ li {
 }
 
 
-/* Workout history page */
+/* Workout History Page */
 
 .history-controls {
     display: flex;
@@ -330,9 +309,6 @@ li {
     padding-left: 24px;
 }
 
-
-/* Empty workout message */
-
 .empty-message {
     color: #666;
     font-size: 14px;
@@ -341,7 +317,7 @@ li {
 }
 
 
-/* Manage exercises input */
+/* Manage Exercises */
 
 .custom-exercise-row {
     display: flex;
@@ -350,9 +326,6 @@ li {
     margin-top: 12px;
     align-items: center;
 }
-
-
-/* Manage exercises list */
 
 #exerciseList li {
     display: flex;
@@ -368,7 +341,156 @@ li {
 }
 
 
-/* Mobile layout */
+/* ========================================= */
+/* EXERCISE PROGRESS                         */
+/* ========================================= */
+
+
+/* Progress Controls */
+
+.progress-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.progress-controls label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.progress-controls select {
+    width: 100%;
+    height: 42px;
+}
+
+.progress-controls select + label {
+    margin-top: 6px;
+}
+
+
+/* Progress Statistics */
+
+.progress-summary {
+    margin-top: 16px;
+    margin-bottom: 20px;
+}
+
+.progress-summary .summary-item strong {
+    font-size: 22px;
+}
+
+
+/* Progress Metric Buttons */
+
+.progress-metric-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.progress-metric-row button {
+    width: 100%;
+    height: 40px;
+}
+
+.progress-metric-row button.active-metric {
+    background-color: #222222;
+    color: white;
+    border: 1px solid #222222;
+    font-weight: bold;
+}
+
+
+/* Progress Chart */
+
+.progress-chart-container {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+#progressChartTitle {
+    font-weight: bold;
+    font-size: 15px;
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+.chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 280px;
+}
+
+.chart-wrapper:has(canvas[style*="display: none"]) {
+    height: 0;
+}
+
+#progressChart {
+    width: 100%;
+}
+
+#progressEmptyMessage {
+    margin: 0;
+}
+
+#progressEmptyMessage:empty {
+    display: none;
+}
+
+
+/* Metric Explanation */
+
+.metric-explanation {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+}
+
+
+/* Recent Exercise Sessions */
+
+.progress-session-row {
+    border-bottom: 1px solid #ddd;
+    padding: 14px 0;
+}
+
+.progress-session-date {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.progress-session-sets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.progress-set-chip {
+    display: inline-block;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 13px;
+}
+
+.progress-session-volume {
+    color: #666;
+    font-size: 12px;
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+
+/* ========================================= */
+/* MOBILE LAYOUT                             */
+/* ========================================= */
 
 @media (max-width: 600px) {
 
@@ -383,7 +505,7 @@ li {
     }
 
 
-    /* Mobile form layout */
+    /* Mobile Form Controls */
 
     .auth-row,
     .nav-row,
@@ -410,28 +532,23 @@ li {
     }
 
 
-    /* Mobile page navigation */
+    /* Mobile Navigation */
 
     .page-nav {
-        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
         margin-bottom: 16px;
     }
 
     .page-nav button {
-        min-width: 0;
         width: 100%;
+        min-width: 0;
         height: 44px;
         font-size: 13px;
     }
 
-    .page-nav button:last-child {
-        grid-column: 1 / -1;
-    }
 
-
-    /* Mobile workout categories */
+    /* Mobile Workout Categories */
 
     .workout-type-row {
         display: grid;
@@ -447,19 +564,18 @@ li {
     }
 
 
-    /* Mobile date input */
+    /* Mobile Date Input */
 
     input[type="date"] {
         width: 100%;
         min-width: 0;
         height: 42px;
         padding: 10px;
-        box-sizing: border-box;
         font-size: 16px;
     }
 
 
-    /* Mobile weight input */
+    /* Mobile Weight Input */
 
     .weight-row {
         display: flex;
@@ -479,11 +595,10 @@ li {
         flex: 0 0 70px;
         height: 42px;
         font-size: 16px;
-        padding: 10px;
     }
 
 
-    /* Mobile quick reps */
+    /* Mobile Quick Reps */
 
     .quick-reps-row {
         display: flex;
@@ -505,15 +620,7 @@ li {
     }
 
 
-    /* Previous workout */
-
-    #previousWorkout {
-        margin-top: 16px;
-        line-height: 1.4;
-    }
-
-
-    /* Mobile workout summary */
+    /* Mobile Workout Summary */
 
     .session-summary {
         gap: 8px;
@@ -532,7 +639,7 @@ li {
     }
 
 
-    /* Mobile workout lists */
+    /* Mobile Workout Lists */
 
     #todaySetList,
     #exerciseList,
@@ -551,7 +658,7 @@ li {
     }
 
 
-    /* Mobile workout set chips */
+    /* Mobile Workout Chips */
 
     .set-chip {
         display: inline-flex;
@@ -568,7 +675,7 @@ li {
     }
 
 
-    /* Mobile exercise management */
+    /* Mobile Manage Exercises */
 
     #exerciseList li {
         display: flex;
@@ -582,5 +689,42 @@ li {
         font-size: 12px;
         padding: 4px 8px;
         height: auto;
+    }
+
+
+    /* Mobile Exercise Progress */
+
+    .progress-controls select {
+        font-size: 16px;
+        min-width: 0;
+    }
+
+    .progress-summary .summary-item strong {
+        font-size: 18px;
+    }
+
+    .progress-summary .summary-label {
+        font-size: 11px;
+    }
+
+    .progress-chart-container {
+        padding: 12px;
+    }
+
+    .chart-wrapper {
+        height: 240px;
+    }
+
+    .progress-metric-row button {
+        height: 42px;
+        font-size: 14px;
+    }
+
+    #progressChartTitle {
+        font-size: 14px;
+    }
+
+    .progress-set-chip {
+        font-size: 12px;
     }
 }
