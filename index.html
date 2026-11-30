@@ -14,7 +14,7 @@
 
     <h1>Logged In</h1>
 
-    <!-- Login Page -->
+    <!-- LOGIN PAGE -->
 
     <div id="authPage">
 
@@ -39,7 +39,7 @@
     </div>
 
 
-    <!-- Reset Password Page -->
+    <!-- RESET PASSWORD PAGE -->
 
     <div id="resetPasswordPage" style="display: none;">
 
@@ -60,7 +60,7 @@
     </div>
 
 
-    <!-- Main App -->
+    <!-- MAIN APPLICATION -->
 
     <div id="appPage" style="display: none;">
 
@@ -71,7 +71,7 @@
         </div>
 
 
-        <!-- Main Navigation -->
+        <!-- PAGE NAVIGATION -->
 
         <div class="page-nav">
 
@@ -98,7 +98,7 @@
         </div>
 
 
-        <!-- Workout Logger -->
+        <!-- WORKOUT LOGGER -->
 
         <div id="loggerPage">
 
@@ -168,7 +168,7 @@
             </div>
 
 
-            <!-- Quick Reps -->
+            <!-- QUICK REPS -->
 
             <div class="quick-reps-row">
 
@@ -183,14 +183,17 @@
 
             </div>
 
+
             <p id="previousWorkout"></p>
 
 
-            <!-- Selected Day's Workout -->
+            <!-- SELECTED DAY'S WORKOUT -->
 
             <section class="session-section">
 
-                <h3 id="sessionHeading">Today's Workout</h3>
+                <h3 id="sessionHeading">
+                    Today's Workout
+                </h3>
 
                 <p id="sessionDate" class="session-date"></p>
 
@@ -225,7 +228,7 @@
         </div>
 
 
-        <!-- Workout History -->
+        <!-- WORKOUT HISTORY -->
 
         <div id="historyPage" style="display: none;">
 
@@ -245,13 +248,41 @@
         </div>
 
 
-        <!-- Exercise Progress -->
+        <!-- EXERCISE PROGRESS -->
 
         <div id="progressPage" style="display: none;">
 
             <h3>Exercise Progress</h3>
 
-            <!-- Progress Exercise Selection -->
+
+            <!-- PROGRESS CATEGORY SELECTION -->
+
+            <div class="workout-type-row">
+
+                <button id="progressUpperButton"
+                        onclick="selectProgressCategory('Upper')">
+                    Upper
+                </button>
+
+                <button id="progressLowerButton"
+                        onclick="selectProgressCategory('Lower')">
+                    Lower
+                </button>
+
+                <button id="progressArmsButton"
+                        onclick="selectProgressCategory('Arms')">
+                    Arms
+                </button>
+
+                <button id="progressCoreButton"
+                        onclick="selectProgressCategory('Core')">
+                    Core
+                </button>
+
+            </div>
+
+
+            <!-- PROGRESS CONTROLS -->
 
             <div class="progress-controls">
 
@@ -262,6 +293,27 @@
                 <select id="progressExercise"
                         onchange="renderProgress()">
                 </select>
+
+
+                <!-- ARCHIVED EXERCISES -->
+
+                <label class="archive-toggle"
+                       for="includeArchivedExercises">
+
+                    <input id="includeArchivedExercises"
+                           type="checkbox"
+                           onchange="toggleArchivedExercises()">
+
+                    <span>Include archived exercises</span>
+
+                </label>
+
+                <p id="progressExerciseCount"
+                   class="exercise-count">
+                </p>
+
+
+                <!-- TIME PERIOD -->
 
                 <label for="progressPeriod">
                     Time Period
@@ -281,7 +333,7 @@
             </div>
 
 
-            <!-- Progress Statistics -->
+            <!-- PROGRESS STATISTICS -->
 
             <div class="session-summary progress-summary">
 
@@ -318,7 +370,7 @@
             </div>
 
 
-            <!-- Graph Metric Selection -->
+            <!-- GRAPH METRIC SELECTION -->
 
             <div class="progress-metric-row">
 
@@ -340,13 +392,13 @@
             </div>
 
 
-            <!-- Progress Graph -->
+            <!-- PROGRESS GRAPH -->
 
             <div class="progress-chart-container">
 
                 <p id="progressChartTitle"></p>
 
-                <div class="chart-wrapper">
+                <div class="chart-wrapper" id="progressChartWrapper">
 
                     <canvas id="progressChart"></canvas>
 
@@ -363,7 +415,7 @@
             </p>
 
 
-            <!-- Recent Exercise Sessions -->
+            <!-- RECENT PERFORMANCE -->
 
             <h3>Recent Performance</h3>
 
@@ -372,7 +424,7 @@
         </div>
 
 
-        <!-- Manage Exercises -->
+        <!-- MANAGE EXERCISES -->
 
         <div id="manageExercisesPage" style="display: none;">
 
@@ -426,17 +478,17 @@
     </div>
 
 
-    <!-- Supabase -->
+    <!-- SUPABASE -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 
-    <!-- Chart.js -->
+    <!-- CHART.JS -->
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
 
 
-    <!-- Main Application -->
+    <!-- MAIN APPLICATION -->
 
     <script src="script.js"></script>
 
